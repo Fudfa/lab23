@@ -1,0 +1,137 @@
+from datetime import UTC, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Form, HTTPException, Path, Query, Request, Response
+from fastapi.responses import RedirectResponse
+from pydantic import Field
+from sqlalchemy import delete, func, select
+
+from app.auth import CurrentUser
+from app.db import SessionDep
+from app.models import DETAILS_MAX, TITLE_MAX, Source, Tag, Todo
+from app.web import safe_next, templates, url_with
+
+router = APIRouter()
+TodoId = Annotated[int, Path(ge=1, le=2147483647)]
+BulkId = Annotated[int, Field(ge=1, le=2147483647)]
+
+
+def clean_title(title: str) -> str:
+    title = title.strip()
+    if not title:
+        raise HTTPException(400, "Пустая задача")
+    if len(title) > TITLE_MAX:
+        raise HTTPException(422, "Заголовок длиннее 500 символов")
+    return title
+
+
+def set_completed(todo: Todo, completed: bool) -> None:
+    if todo.completed != completed:
+        todo.completed = completed
+        todo.closed_at = max(datetime.now(UTC), todo.created_at) if completed else None
+
+
+async def find_todo(session: SessionDep, todo_id: int, *, lock: bool = False) -> Todo:
+    todo = await session.get(Todo, todo_id, with_for_update=lock)
+    if todo is None:
+        raise HTTPException(404, "Задача не найдена")
+    return todo
+
+
+@router.get("/list")
+async def list_todos(
+    request: Request,
+    session: SessionDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> Response:
+    total = await session.scalar(select(func.count()).select_from(Todo)) or 0
+    pages = max(1, (total + limit - 1) // limit)
+    if page > pages:
+        return RedirectResponse(url_with(request, page=pages), status_code=303)
+    rows = await session.scalars(
+        select(Todo).order_by(Todo.id.desc()).offset((page - 1) * limit).limit(limit)
+    )
+    return templates.TemplateResponse(
+        request,
+        "todos/list.html",
+        {"todos": rows.all(), "tags": Tag, "page": page, "pages": pages, "total": total},
+    )
+
+
+@router.get("/todos/{todo_id}")
+async def edit_todo(
+    request: Request,
+    session: SessionDep,
+    todo_id: TodoId,
+    next_url: Annotated[str | None, Query(alias="next")] = None,
+) -> Response:
+    todo = await find_todo(session, todo_id)
+    return templates.TemplateResponse(
+        request, "todos/edit.html", {"todo": todo, "tags": Tag, "next_url": safe_next(next_url)}
+    )
+
+
+@router.post("/todos", status_code=201)
+async def create_todo(
+    session: SessionDep,
+    user: CurrentUser,
+    title: Annotated[str, Form()] = "",
+    details: Annotated[str, Form(max_length=DETAILS_MAX)] = "",
+    tag: Annotated[Tag, Form()] = Tag.PLANS,
+) -> Response:
+    todo = Todo(
+        title=clean_title(title),
+        details=details,
+        tag=tag,
+        source=Source.CREATED,
+        created_at=datetime.now(UTC),
+        author_id=user.id,
+    )
+    session.add(todo)
+    await session.commit()
+    return Response(status_code=201, headers={"Location": f"/todos/{todo.id}"})
+
+
+@router.put("/todos/{todo_id}", status_code=204)
+async def update_todo(
+    session: SessionDep,
+    _user: CurrentUser,
+    todo_id: TodoId,
+    completed: Annotated[bool, Form()] = False,
+    title: Annotated[str, Form()] = "",
+    details: Annotated[str, Form(max_length=DETAILS_MAX)] = "",
+    tag: Annotated[Tag, Form()] = Tag.PLANS,
+) -> None:
+    todo = await find_todo(session, todo_id, lock=True)
+    todo.title = clean_title(title)
+    todo.details = details
+    todo.tag = tag
+    set_completed(todo, completed)
+    await session.commit()
+
+
+@router.patch("/todos/{todo_id}", status_code=204)
+async def update_status(
+    session: SessionDep, _user: CurrentUser, todo_id: TodoId, completed: Annotated[bool, Form()]
+) -> None:
+    todo = await find_todo(session, todo_id, lock=True)
+    set_completed(todo, completed)
+    await session.commit()
+
+
+@router.delete("/todos/{todo_id}", status_code=204)
+async def delete_todo(session: SessionDep, _user: CurrentUser, todo_id: TodoId) -> None:
+    removed = await session.scalar(delete(Todo).where(Todo.id == todo_id).returning(Todo.id))
+    if removed is None:
+        raise HTTPException(404, "Задача не найдена")
+    await session.commit()
+
+
+@router.delete("/todos")
+async def delete_todos(
+    session: SessionDep, _user: CurrentUser, ids: Annotated[list[BulkId], Query(min_length=1)]
+) -> dict[str, int]:
+    removed = await session.scalars(delete(Todo).where(Todo.id.in_(ids)).returning(Todo.id))
+    await session.commit()
+    return {"deleted": len(removed.all())}

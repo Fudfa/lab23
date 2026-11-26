@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Задачи · ToDo{% endblock %}
+{% block content %}
+  <h1>Задачи</h1>
+  {% if user %}{% include "todos/_add_form.html" %}{% endif %}
+  {% if todos %}
+    <ul class="todo-list">
+      {% for todo in todos %}{% include "todos/_row.html" %}{% endfor %}
+    </ul>
+    {% if user %}{% include "todos/_bulk.html" %}{% endif %}
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <p class="notice">Задач пока нет. {% if user %}Добавьте первую задачу.{% else %}<a href="/login">Войдите</a>, чтобы добавить задачу.{% endif %}</p>
+  {% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/todos.js') }}" defer></script>{% endblock %}

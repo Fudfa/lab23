@@ -1,0 +1,4 @@
+<form action="/todos" data-method="DELETE" data-confirm="Удалить задачи на этой странице ({{ todos|length }})?">
+  {% for todo in todos %}<input type="hidden" name="ids" value="{{ todo.id }}">{% endfor %}
+  <button class="btn btn--danger" type="submit">Удалить задачи на этой странице</button>
+</form>

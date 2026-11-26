@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Задача №{{ todo.id }} · ToDo{% endblock %}
+{% block content %}
+  <h1>Задача №{{ todo.id }}</h1>
+  <form class="card" action="/todos/{{ todo.id }}" data-method="PUT" data-next="{{ next_url }}">
+    <fieldset{% if not user %} disabled{% endif %}>
+      <div class="field"><label for="title">Заголовок</label>
+        <textarea id="title" name="title" required maxlength="500">{{ todo.title }}</textarea>
+      </div>
+      <div class="field"><label for="details">Детали</label>
+        <textarea id="details" name="details" maxlength="5000">{{ todo.details }}</textarea>
+      </div>
+      <div class="field"><label for="tag">Тег</label>
+        <select id="tag" name="tag">
+          {% for tag in tags %}<option{% if tag == todo.tag %} selected{% endif %}>{{ tag.value }}</option>{% endfor %}
+        </select>
+      </div>
+      <input id="completed" name="completed" type="checkbox" value="true"{% if todo.completed %} checked{% endif %}>
+      <label for="completed">Выполнено</label>
+    </fieldset>
+    {% if user %}<button class="btn btn--primary" type="submit">Сохранить</button>{% endif %}
+    <a href="{{ next_url }}">К списку</a>
+  </form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/todos.js') }}" defer></script>{% endblock %}
