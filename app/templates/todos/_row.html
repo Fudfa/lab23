@@ -5,7 +5,7 @@
   {% if todo.closed_at %}
     <time datetime="{{ todo.closed_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ todo.closed_at.strftime('%Y-%m-%d %H:%M UTC') }}</time>
   {% endif %}
-  <a class="btn btn--secondary" href="/todos/{{ todo.id }}">{{ "Изменить" if user else "Открыть" }}</a>
+  <a class="btn btn--secondary" href="/todos/{{ todo.id }}?next={{ url_with(request)|urlencode }}">{{ "Изменить" if user else "Открыть" }}</a>
   {% if user %}
     <form action="/todos/{{ todo.id }}" data-method="PATCH">
       <input type="hidden" name="completed" value="{{ 'false' if todo.completed else 'true' }}">

@@ -55,7 +55,14 @@ async def list_todos(
     return templates.TemplateResponse(
         request,
         "todos/list.html",
-        {"todos": rows.all(), "tags": Tag, "page": page, "pages": pages, "total": total},
+        {
+            "todos": rows.all(),
+            "tags": Tag,
+            "page": page,
+            "pages": pages,
+            "total": total,
+            "limit": limit,
+        },
     )
 
 
