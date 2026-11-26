@@ -6,7 +6,7 @@
 
 ## Статус
 
-Проект в разработке. Сейчас в репозитории задание и документация: это фаза 0 в [SPEC.md](SPEC.md) §11. Код появится после задачи A1.
+Проект в разработке, порядок работ — [SPEC.md](SPEC.md) §11. Готовы каркас, БД и Docker (A1), вход и регистрация (A2, A3), генератор задач (A4). Остальные задачи в работе.
 
 ## Возможности (план)
 
@@ -27,7 +27,7 @@ Python 3.13, FastAPI, Jinja2, PostgreSQL 17, SQLAlchemy 2 (async) + asyncpg, Ale
 
 ## Запуск
 
-Работает после задачи A1. Нужен Docker с Compose v2.
+Нужен Docker с Compose v2.
 
 ```bash
 cp .env.example .env
@@ -41,6 +41,12 @@ docker compose up --build
 
 ```bash
 docker compose -f compose.yaml up --build
+```
+
+При старте применяются миграции и создаётся учётная запись `user` с паролем `user`. Проверка, что приложение живо: http://localhost:8000/healthz. Тестовые задачи создаёт генератор:
+
+```bash
+docker compose run --rm app python -m app.generator 25
 ```
 
 Остальные команды (тесты, миграции, генератор, e2e) — в [AGENTS.md](AGENTS.md), раздел «Команды».

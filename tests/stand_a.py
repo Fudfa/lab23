@@ -1,8 +1,9 @@
 """Временный тестовый стенд потока A: фикстуры по контракту SPEC §12.3.
 
-shortcut: повторяет будущий tests/conftest.py из D1; после D1 удалить файл и строки pytest_plugins.
 Фикстуры conftest.py имеют приоритет над этим плагином, так что после D1 тесты перейдут на них сами.
 """
+
+# shortcut: повторяет будущий tests/conftest.py из D1, после merge D1 удалить файл и строки pytest_plugins
 
 import asyncio
 import os
