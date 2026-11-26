@@ -90,6 +90,15 @@ async def test_generate_rejects_bad_count(auth_client, db_session, value):
 
 
 @pytest.mark.anyio
+async def test_source_badge_in_list_and_on_todo_page(auth_client, db_session):
+    await auth_client.post("/generate", params={"count": 1})
+    (todo,) = await all_todos(db_session)
+    badge = '<span class="badge badge--source">generated</span>'
+    assert badge in (await auth_client.get("/list")).text
+    assert badge in (await auth_client.get(f"/todos/{todo.id}")).text
+
+
+@pytest.mark.anyio
 async def test_generator_page_is_in_footer(client):
     response = await client.get("/generator")
     assert response.status_code == 200

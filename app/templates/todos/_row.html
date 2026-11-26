@@ -1,10 +1,12 @@
 <li class="todo">
   {% if todo.completed %}<s>{{ todo.title }}</s>{% else %}<span>{{ todo.title }}</span>{% endif %}
   <span class="badge badge--tag badge--{{ todo.tag.name|lower }}">{{ todo.tag.value }}</span>
+  <span class="badge badge--source">{{ todo.source.value }}</span>
   <time datetime="{{ todo.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ todo.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</time>
   {% if todo.closed_at %}
     <time datetime="{{ todo.closed_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ todo.closed_at.strftime('%Y-%m-%d %H:%M UTC') }}</time>
   {% endif %}
+  <span>автор {{ todo.author.username if todo.author else "—" }}</span>
   <a class="btn btn--secondary" href="/todos/{{ todo.id }}?next={{ url_with(request)|urlencode }}">{{ "Изменить" if user else "Открыть" }}</a>
   {% if user %}
     <form action="/todos/{{ todo.id }}" data-method="PATCH">

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Form, HTTPException, Path, Query, Request, Respon
 from fastapi.responses import RedirectResponse
 from pydantic import BeforeValidator, Field
 from sqlalchemy import delete, false, func, select
+from sqlalchemy.orm import selectinload
 
 from app.auth import CurrentUser
 from app.db import SessionDep
@@ -73,6 +74,7 @@ async def list_todos(
         return RedirectResponse(url_with(request, page=pages), status_code=303)
     rows = await session.scalars(
         select(Todo)
+        .options(selectinload(Todo.author))
         .where(*conditions)
         .order_by(Todo.id.desc())
         .offset((min(page, pages) - 1) * limit)
@@ -108,6 +110,8 @@ async def edit_todo(
     next_url: Annotated[str | None, Query(alias="next")] = None,
 ) -> Response:
     todo = await find_todo(session, todo_id)
+    # refresh грузит связь всегда, а options у get() не срабатывают для объекта из identity map
+    await session.refresh(todo, ["author"])
     return templates.TemplateResponse(
         request, "todos/edit.html", {"todo": todo, "tags": Tag, "next_url": safe_next(next_url)}
     )

@@ -86,6 +86,21 @@ async def test_register_accepts_8_char_password(client):
     assert response.status_code == 303
 
 
+def row_of(html, title):
+    """Строка списка /list с этим заголовком."""
+    return next(row for row in html.split('<li class="todo">')[1:] if title in row)
+
+
+async def test_author_is_shown_in_list_and_on_todo_page(auth_client, todo_factory):
+    created = await auth_client.post("/todos", data={"title": "Своя задача"})
+    orphan = await todo_factory(title="Задача без автора")
+    listing = (await auth_client.get("/list")).text
+    assert "автор tester" in row_of(listing, "Своя задача")
+    assert "автор —" in row_of(listing, "Задача без автора")
+    assert "Автор: tester" in (await auth_client.get(created.headers["location"])).text
+    assert "Автор: —" in (await auth_client.get(f"/todos/{orphan.id}")).text
+
+
 async def test_register_shows_all_errors_and_keeps_name(client):
     response = await register(client, {"username": "x", "password": "short", "password2": "other"})
     assert response.status_code == 422

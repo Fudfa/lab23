@@ -4,6 +4,7 @@
   <h1>Задача №{{ todo.id }}</h1>
   {% include "todos/_tag_link.html" %}
   {% include "todos/_dates.html" %}
+  <p>Автор: {{ todo.author.username if todo.author else "—" }} · Источник: <span class="badge badge--source">{{ todo.source.value }}</span></p>
   <form class="card" action="/todos/{{ todo.id }}" data-method="PUT" data-next="{{ next_url }}">
     <fieldset{% if not user %} disabled{% endif %}>
       <div class="field"><label for="title">Заголовок</label>
