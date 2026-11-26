@@ -3,27 +3,28 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from sqlalchemy import select
 
-from app.auth import COOKIE, CurrentUser, ensure_default_user
+from app.auth import COOKIE, ensure_default_user
 from app.config import settings
-from app.models import User
+from app.models import Todo, User
 
 pytestmark = pytest.mark.anyio
 
 OPEN_CHANGES = {"/login", "/logout", "/token", "/register"}
 CHANGE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 TESTER = {"username": "tester", "password": "tester-pass"}
+TASK = {"title": "Задача после входа"}
 
 
-@pytest.fixture
-def whoami(app):
-    """Ручка за CurrentUser для проверки входа: ручек изменения из C1 в ветке ещё нет."""
+async def created_todos(db_session):
+    return (await db_session.scalars(select(Todo))).all()
 
-    @app.post("/test-whoami")
-    async def whoami(user: CurrentUser) -> dict[str, str]:
-        return {"username": user.username}
+
+def api_routes(app):
+    """Все ручки: с FastAPI 0.165 в app.routes лежат обёртки подключённых роутеров, а не ручки."""
+    return [r for r in iter_route_contexts(app.routes) if isinstance(r.original_route, APIRoute)]
 
 
 def make_token(claims, key=None):
@@ -88,15 +89,15 @@ async def test_logout_deletes_cookie(auth_client):
     assert "Max-Age=0" in cookie
 
 
-async def test_token_works_in_authorization_header(client, user, whoami):
+async def test_token_works_in_authorization_header(client, db_session, user):
     response = await client.post("/token", data=TESTER)
     assert response.status_code == 200
     body = response.json()
     assert body["token_type"] == "bearer"  # noqa: S105 — это тип токена из OAuth2, а не пароль
     headers = {"Authorization": f"Bearer {body['access_token']}"}
-    me = await client.post("/test-whoami", headers=headers)
-    assert me.status_code == 200
-    assert me.json() == {"username": "tester"}
+    created = await client.post("/todos", data=TASK, headers=headers)
+    assert created.status_code == 201
+    assert [todo.author_id for todo in await created_todos(db_session)] == [user.id]
 
 
 async def test_token_with_wrong_password(client, user):
@@ -105,14 +106,15 @@ async def test_token_with_wrong_password(client, user):
     assert "access_token" not in response.text
 
 
-async def test_cookie_after_login_works(client, user, whoami):
+async def test_create_todo_works_after_login(client, db_session, user):
     await login(client)
-    response = await client.post("/test-whoami")
-    assert response.json() == {"username": "tester"}
+    response = await client.post("/todos", data=TASK)
+    assert response.status_code == 201
+    assert [todo.author_id for todo in await created_todos(db_session)] == [user.id]
 
 
 @pytest.mark.parametrize("case", ["other-key", "expired", "garbage", "no-exp", "no-user"])
-async def test_bad_token_is_401(client, user, whoami, case):
+async def test_bad_token_is_401(client, db_session, user, case):
     token = {
         "other-key": make_token({"sub": "tester", "exp": in_minutes(5)}, key="x" * 32),
         "expired": make_token({"sub": "tester", "exp": in_minutes(-1)}),
@@ -120,32 +122,36 @@ async def test_bad_token_is_401(client, user, whoami, case):
         "no-exp": make_token({"sub": "tester"}),
         "no-user": make_token({"sub": "ghost", "exp": in_minutes(5)}),
     }[case]
-    by_header = await client.post("/test-whoami", headers={"Authorization": f"Bearer {token}"})
+    by_header = await client.post("/todos", data=TASK, headers={"Authorization": f"Bearer {token}"})
     client.cookies.set(COOKIE, token)
-    by_cookie = await client.post("/test-whoami")
+    by_cookie = await client.post("/todos", data=TASK)
     assert by_header.status_code == by_cookie.status_code == 401
     assert by_header.headers["www-authenticate"] == "Bearer"
+    assert await created_todos(db_session) == []
 
 
-async def test_every_change_route_requires_login(app, client, whoami):
+async def test_every_change_route_requires_login(app, client):
     """SPEC §8.4: ручка изменения без CurrentUser попадётся здесь сама."""
     checked = []
-    for route in app.routes:
-        if not isinstance(route, APIRoute) or route.path in OPEN_CHANGES:
+    for route in api_routes(app):
+        if route.path in OPEN_CHANGES:
             continue
         for method in sorted(route.methods & CHANGE_METHODS):
             path = re.sub(r"\{[^}]+\}", "1", route.path)
             response = await client.request(method, path, headers={"Accept": "application/json"})
             assert response.status_code == 401, f"{method} {route.path} открыт без входа"
             checked.append(f"{method} {route.path}")
-    assert "POST /test-whoami" in checked
+    assert "POST /todos" in checked
 
 
 async def test_get_pages_are_public(app, client):
-    for route in app.routes:
-        if isinstance(route, APIRoute) and "GET" in route.methods and "{" not in route.path:
+    checked = []
+    for route in api_routes(app):
+        if "GET" in route.methods and "{" not in route.path:
             response = await client.get(route.path)
             assert response.status_code == 200, route.path
+            checked.append(route.path)
+    assert {"/list", "/generator", "/login"} <= set(checked)
 
 
 async def test_header_shows_login_state(client, auth_client):
