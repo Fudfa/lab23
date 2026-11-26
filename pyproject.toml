@@ -44,7 +44,8 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003"]
 max-args = 10
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004", "ANN"]
+# PLC0415: conftest и helpers грузятся и в e2e-образе без приложения, поэтому импорты внутри функций.
+"tests/**" = ["S101", "PLR2004", "ANN", "PLC0415"]
 
 [tool.coverage.run]
 source = ["app"]
