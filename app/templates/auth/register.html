@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — ToDo{% endblock %}
+{% block content %}
+<section class="card" aria-labelledby="register-title">
+  <h2 id="register-title">Регистрация</h2>
+  {% if errors %}
+  <div class="notice notice--error" role="alert" id="register-errors">
+    <ul>
+      {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <form method="post" action="/register">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field">
+      <label for="username">Имя пользователя</label>
+      <input class="input" id="username" name="username" value="{{ username }}" autocomplete="username"
+        required minlength="3" maxlength="32" pattern="[a-z0-9_]{3,32}"
+        aria-describedby="username-hint{% if errors %} register-errors{% endif %}">
+      <p id="username-hint">Строчные латинские буквы, цифры и _, от 3 до 32 символов</p>
+    </div>
+    <div class="field">
+      <label for="password">Пароль</label>
+      <input class="input" id="password" name="password" type="password" autocomplete="new-password"
+        required minlength="8" aria-describedby="password-hint">
+      <p id="password-hint">Не короче 8 символов</p>
+    </div>
+    <div class="field">
+      <label for="password2">Повтор пароля</label>
+      <input class="input" id="password2" name="password2" type="password" autocomplete="new-password"
+        required minlength="8">
+    </div>
+    <button class="btn btn--primary" type="submit">Зарегистрироваться</button>
+  </form>
+  <p>Уже есть аккаунт? <a href="/login?next={{ next | urlencode }}">Войти</a></p>
+</section>
+{% endblock %}

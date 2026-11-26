@@ -1,5 +1,6 @@
-"""Вход: пароли, JWT в cookie, OptionalUser и CurrentUser (SPEC §9 A2, §8.4)."""
+"""Вход и регистрация: пароли, JWT в cookie, OptionalUser и CurrentUser (SPEC §9 A2, A3, §8.4)."""
 
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -10,6 +11,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
@@ -21,6 +23,8 @@ from app.web import safe_next, templates
 COOKIE = "access_token"
 ALGORITHM = "HS256"
 LOGIN_ERROR = "Неверное имя или пароль"
+USERNAME_RE = re.compile(r"[a-z0-9_]{3,32}")
+PASSWORD_MIN = 8
 
 router = APIRouter()
 password_hash = PasswordHash.recommended()
@@ -146,3 +150,44 @@ async def token(
             status.HTTP_401_UNAUTHORIZED, LOGIN_ERROR, headers={"WWW-Authenticate": "Bearer"}
         )
     return {"access_token": create_access_token(user.username), "token_type": "bearer"}
+
+
+@router.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request, next: Annotated[str, Query()] = "/list") -> HTMLResponse:
+    return templates.TemplateResponse(request, "auth/register.html", {"next": safe_next(next)})
+
+
+@router.post("/register", response_class=HTMLResponse)
+async def register(
+    request: Request,
+    session: SessionDep,
+    username: Annotated[str, Form()] = "",
+    password: Annotated[str, Form()] = "",
+    password2: Annotated[str, Form()] = "",
+    next: Annotated[str, Form()] = "/list",
+) -> Response:
+    errors = []
+    if not USERNAME_RE.fullmatch(username):
+        errors.append("Имя — от 3 до 32 символов: строчные латинские буквы, цифры и _")
+    if len(password) < PASSWORD_MIN:
+        errors.append(f"Пароль — не короче {PASSWORD_MIN} символов")
+    if password != password2:
+        errors.append("Пароли не совпадают")
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    if not errors:
+        hashed = await run_in_threadpool(password_hash.hash, password)
+        session.add(User(username=username, password_hash=hashed))
+        try:
+            await session.commit()
+        except (
+            IntegrityError
+        ):  # занятость ловит уникальный индекс, так и гонка двух регистраций даёт 409
+            await session.rollback()
+            errors.append("Имя уже занято — выберите другое")
+            status_code = status.HTTP_409_CONFLICT
+        else:
+            return signed_in(safe_next(next), username)
+    context = {"next": safe_next(next), "username": username, "errors": errors}
+    return templates.TemplateResponse(
+        request, "auth/register.html", context, status_code=status_code
+    )
