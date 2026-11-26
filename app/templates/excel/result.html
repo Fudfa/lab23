@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Результат импорта — ToDo{% endblock %}
+{% block content %}
+  <section class="card form-page" aria-labelledby="result-title">
+    <h1 id="result-title">Результат импорта</h1>
+    {% if errors %}
+      <div class="notice notice--error" role="alert">
+        <p>Файл не импортирован. Исправьте ошибки:</p>
+        <ul>
+          {% for error in errors %}
+            <li>
+              {% if error.row %}Строка {{ error.row }}, {% endif %}
+              {{ error.column }} — {{ error.message }}
+            </li>
+          {% endfor %}
+        </ul>
+        {% if remaining %}<p>И ещё {{ remaining }} ошибок.</p>{% endif %}
+      </div>
+      <p><a href="/excel">Вернуться к импорту</a></p>
+    {% else %}
+      <div class="notice notice--success" role="status">
+        Импортировано {{ imported }} задач.
+      </div>
+      <p><a href="/list">К задачам</a> · <a href="/import_log">Открыть журнал</a></p>
+    {% endif %}
+  </section>
+{% endblock %}

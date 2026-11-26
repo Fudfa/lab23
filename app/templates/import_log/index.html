@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Журнал импорта — ToDo{% endblock %}
+{% block content %}
+  <section aria-labelledby="log-title">
+    <h1 id="log-title">Журнал импорта</h1>
+    {% if logs %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Дата</th><th>Файл</th><th>Строк</th><th>Кто</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+              <tr>
+                <td><time datetime="{{ log.imported_at.isoformat() }}">{{ log.imported_at.isoformat() }}</time></td>
+                <td>{{ log.filename }}</td>
+                <td>{{ log.rows }}</td>
+                <td>{{ log.user.username if log.user else "—" }}</td>
+                <td><a href="/import_log/{{ log.id }}/file">Скачать</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><p>Импортов пока нет.</p></div>
+    {% endif %}
+  </section>
+{% endblock %}

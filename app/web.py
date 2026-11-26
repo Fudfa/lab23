@@ -8,7 +8,9 @@ from fastapi.templating import Jinja2Templates
 
 # Единственный список страниц: пары (путь, подпись). Новая страница добавляет сюда строку.
 NAV: list[tuple[str, str]] = [
+    ("/excel", "Экспорт и импорт"),
     ("/generator", "Генератор"),
+    ("/import_log", "Журнал импорта"),
 ]
 
 
