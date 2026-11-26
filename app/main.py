@@ -6,19 +6,24 @@ import anyio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app import auth
 from app.config import settings
+from app.db import SessionLocal
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     for name in ("uploads", "imports"):
         await anyio.Path(settings.data_dir, name).mkdir(parents=True, exist_ok=True)
+    async with SessionLocal() as session:
+        await auth.ensure_default_user(session)
     yield
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="ToDo", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+    app.include_router(auth.router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:

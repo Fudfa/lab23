@@ -6,6 +6,16 @@
   <title>{% block title %}ToDo{% endblock %}</title>
 </head>
 <body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Вход">
+      {% if user %}
+        <span>{{ user }}</span> ·
+        <form method="post" action="/logout"><button class="btn btn--ghost" type="submit">Выйти</button></form>
+      {% else %}
+        <a class="btn btn--secondary" href="/login">Войти</a>
+      {% endif %}
+    </nav>
+  </header>
   <main id="content">
     {% block content %}{% endblock %}
   </main>

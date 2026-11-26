@@ -38,5 +38,14 @@ def safe_next(value: str | None, default: str = "/list") -> str:
     return default
 
 
-templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+def _user(request: Request) -> dict[str, str | None]:
+    """Переменная user в шаблонах: имя вошедшего или None (SPEC §8.4)."""
+    from app.auth import cookie_username  # noqa: PLC0415 — auth импортирует web, импорт здесь разрывает цикл
+
+    return {"user": cookie_username(request)}
+
+
+templates = Jinja2Templates(
+    directory=Path(__file__).parent / "templates", context_processors=[_user]
+)
 templates.env.globals.update(NAV=NAV, url_with=url_with)
