@@ -7,7 +7,9 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
 # Единственный список страниц: пары (путь, подпись). Новая страница добавляет сюда строку.
-NAV: list[tuple[str, str]] = []
+NAV: list[tuple[str, str]] = [
+    ("/generator", "Генератор"),
+]
 
 
 def url_with(request: Request, **changes: object) -> str:

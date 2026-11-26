@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Генератор — ToDo{% endblock %}
+{% block content %}
+<section class="card" aria-labelledby="generator-title">
+  <h2 id="generator-title">Генератор задач</h2>
+  <p>Создаёт задачи со случайными заголовками, тегами и датами создания. Часть задач — выполненные.</p>
+  <form method="post" action="/generate" data-method="POST" data-next="/list">
+    <div class="field">
+      <label for="count">Сколько задач создать</label>
+      <input class="input" id="count" name="count" type="number" min="1" max="{{ count_max }}"
+        value="{{ count_default }}" required aria-describedby="count-hint">
+      <p id="count-hint">От 1 до {{ count_max }}</p>
+    </div>
+    <button class="btn btn--primary" type="submit">Сгенерировать</button>
+  </form>
+</section>
+{% endblock %}
