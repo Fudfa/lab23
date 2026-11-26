@@ -11,7 +11,14 @@ document.addEventListener("submit", async (event) => {
   const form = event.target;
   if (!form.matches("form[data-method]")) return;
   event.preventDefault();
-  if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return;
+  const data = new URLSearchParams(new FormData(form));
+  const from = Number(data.get("id_from"));
+  const to = Number(data.get("id_to"));
+  let confirmation = form.dataset.confirm;
+  if (form.hasAttribute("data-confirm-range") && from <= to) {
+    confirmation = `Удалить задачи с ID от ${from} до ${to} (позиций в диапазоне: ${to - from + 1})?`;
+  }
+  if (confirmation && !window.confirm(confirmation)) return;
   let alert = form.querySelector('[role="alert"]');
   if (!alert) {
     alert = document.createElement("p");
@@ -20,7 +27,6 @@ document.addEventListener("submit", async (event) => {
   }
   alert.textContent = "";
   const method = form.dataset.method;
-  const data = new URLSearchParams(new FormData(form));
   const url = new URL(form.action);
   const options = { method, headers: { Accept: "application/json" } };
   if (method === "DELETE") {

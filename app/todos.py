@@ -78,6 +78,9 @@ async def list_todos(
         .offset((min(page, pages) - 1) * limit)
         .limit(limit)
     )
+    total_all = (
+        await session.scalar(select(func.count()).select_from(Todo)) if conditions else total
+    )
     return templates.TemplateResponse(
         request,
         "todos/list.html",
@@ -87,6 +90,7 @@ async def list_todos(
             "page": page,
             "pages": pages,
             "total": total,
+            "total_all": total_all,
             "limit": limit,
             "selected_tags": selected_tags,
             "date_from": date_from,
@@ -157,6 +161,7 @@ async def update_status(
     await session.commit()
 
 
+# shortcut: картинки общие для нескольких задач, удаление файлов ждёт отдельной сборки мусора
 @router.delete("/todos/{todo_id}", status_code=204)
 async def delete_todo(session: SessionDep, _user: CurrentUser, todo_id: TodoId) -> None:
     removed = await session.scalar(delete(Todo).where(Todo.id == todo_id).returning(Todo.id))
@@ -167,8 +172,28 @@ async def delete_todo(session: SessionDep, _user: CurrentUser, todo_id: TodoId) 
 
 @router.delete("/todos")
 async def delete_todos(
-    session: SessionDep, _user: CurrentUser, ids: Annotated[list[BulkId], Query(min_length=1)]
+    session: SessionDep,
+    _user: CurrentUser,
+    ids: Annotated[list[BulkId] | None, Query(min_length=1)] = None,
+    id_from: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+    id_to: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+    all_tasks: Annotated[bool | None, Query(alias="all")] = None,
 ) -> dict[str, int]:
-    removed = await session.scalars(delete(Todo).where(Todo.id.in_(ids)).returning(Todo.id))
+    range_present = id_from is not None or id_to is not None
+    if sum((ids is not None, range_present, all_tasks is not None)) != 1:
+        raise HTTPException(422, "Выберите один способ удаления задач")
+
+    statement = delete(Todo)
+    if ids is not None:
+        statement = statement.where(Todo.id.in_(ids))
+    elif range_present:
+        if id_from is None or id_to is None or id_from > id_to:
+            raise HTTPException(422, "Укажите корректный диапазон ID")
+        statement = statement.where(Todo.id.between(id_from, id_to))
+    elif not all_tasks:
+        raise HTTPException(422, "Для удаления всех задач укажите all=true")
+
+    removed = statement.returning(Todo.id).cte("removed")
+    count = await session.scalar(select(func.count()).select_from(removed))
     await session.commit()
-    return {"deleted": len(removed.all())}
+    return {"deleted": count or 0}
