@@ -177,11 +177,10 @@ async def register(
     if not errors:
         hashed = await run_in_threadpool(password_hash.hash, password)
         session.add(User(username=username, password_hash=hashed))
+        # Занятость ловит уникальный индекс: так и гонка двух регистраций даёт 409, а не 500.
         try:
             await session.commit()
-        except (
-            IntegrityError
-        ):  # занятость ловит уникальный индекс, так и гонка двух регистраций даёт 409
+        except IntegrityError:
             await session.rollback()
             errors.append("Имя уже занято — выберите другое")
             status_code = status.HTTP_409_CONFLICT
