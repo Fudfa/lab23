@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Визуализация · ToDo{% endblock %}
+{% block content %}
+  <h1>Задачи по тегам</h1>
+  <img src="/visualize.png" width="1200" height="700" style="max-width: 100%; height: auto" alt="{{ alt }}">
+  <table>
+    <thead><tr><th scope="col">Тег</th><th scope="col">Задач</th></tr></thead>
+    <tbody>
+      {% for tag, count in counts.items() %}<tr><th scope="row">{{ tag.value }}</th><td>{{ count }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
