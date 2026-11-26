@@ -27,7 +27,7 @@ class Tile(TypedDict):
 
 async def counts_by_tag(session: SessionDep) -> dict[Tag, int]:
     result = await session.execute(select(Todo.tag, func.count()).group_by(Todo.tag))
-    counts = {tag: count for tag, count in result}
+    counts = dict(result.all())
     return {tag: counts.get(tag, 0) for tag in Tag}
 
 
