@@ -28,6 +28,7 @@ dev = [
     "pre-commit>=4.5.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "pytest-randomly>=5.1.0",
     "ruff>=0.17.6",
 ]
 
@@ -48,3 +49,7 @@ max-args = 10
 [tool.coverage.run]
 source = ["app"]
 omit = ["app/bot.py"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not e2e' --strict-markers"
+markers = ["e2e: сценарии Playwright, запускаются отдельно в compose-профиле e2e"]

@@ -49,7 +49,16 @@ docker compose -f compose.yaml up --build
 docker compose run --rm app python -m app.generator 25
 ```
 
-Остальные команды (тесты, миграции, генератор, e2e) — в [AGENTS.md](AGENTS.md), раздел «Команды».
+### Тесты
+
+```bash
+docker compose run --rm app pytest
+docker compose -p todo-e2e --profile e2e run --rm e2e
+```
+
+Первая команда — все тесты, кроме e2e; тесты идут в отдельной БД `todo_test` (`TEST_DATABASE_URL` из `.env`). Вторая — сценарии Playwright в отдельном compose-проекте `todo-e2e`, рабочие данные не затрагиваются. Скриншоты и трейсы падений лежат в `tests/e2e/artifacts/`.
+
+Остальные команды (миграции, линтеры) — в [AGENTS.md](AGENTS.md), раздел «Команды».
 
 ## Документы
 
