@@ -2,6 +2,7 @@
 {% block title %}Задача №{{ todo.id }} · ToDo{% endblock %}
 {% block content %}
   <h1>Задача №{{ todo.id }}</h1>
+  {% include "todos/_tag_link.html" %}
   <form class="card" action="/todos/{{ todo.id }}" data-method="PUT" data-next="{{ next_url }}">
     <fieldset{% if not user %} disabled{% endif %}>
       <div class="field"><label for="title">Заголовок</label>

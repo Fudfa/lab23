@@ -4,6 +4,9 @@
   <h1>Задачи</h1>
   {% if user %}{% include "todos/_add_form.html" %}{% endif %}
   {% include "todos/_limit.html" %}
+  {% include "todos/_filters.html" %}
+  <p>Найдено: {{ total }}</p>
+  {% if date_error %}<p class="notice notice--error" role="alert">Дата „от“ позже даты „до“</p>{% endif %}
   {% if todos %}
     <ul class="todo-list">
       {% for todo in todos %}{% include "todos/_row.html" %}{% endfor %}

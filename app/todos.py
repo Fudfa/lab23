@@ -1,10 +1,10 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time
 from typing import Annotated
 
 from fastapi import APIRouter, Form, HTTPException, Path, Query, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import Field
-from sqlalchemy import delete, func, select
+from pydantic import BeforeValidator, Field
+from sqlalchemy import delete, false, func, select
 
 from app.auth import CurrentUser
 from app.db import SessionDep
@@ -14,6 +14,13 @@ from app.web import safe_next, templates, url_with
 router = APIRouter()
 TodoId = Annotated[int, Path(ge=1, le=2147483647)]
 BulkId = Annotated[int, Field(ge=1, le=2147483647)]
+
+
+def blank_date(value: object) -> object:
+    return None if value == "" else value
+
+
+FilterDate = Annotated[date | None, BeforeValidator(blank_date)]
 
 
 def clean_title(title: str) -> str:
@@ -44,13 +51,32 @@ async def list_todos(
     session: SessionDep,
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    tag: Annotated[list[Tag] | None, Query()] = None,
+    date_from: Annotated[FilterDate, Query()] = None,
+    date_to: Annotated[FilterDate, Query()] = None,
 ) -> Response:
-    total = await session.scalar(select(func.count()).select_from(Todo)) or 0
+    selected_tags = tag or []
+    conditions = []
+    date_error = date_from is not None and date_to is not None and date_from > date_to
+    if date_error:
+        conditions.append(false())
+    if selected_tags:
+        conditions.append(Todo.tag.in_(selected_tags))
+    if date_from is not None:
+        conditions.append(Todo.created_at >= datetime.combine(date_from, time.min, UTC))
+    if date_to is not None:
+        conditions.append(Todo.created_at <= datetime.combine(date_to, time.max, UTC))
+
+    total = await session.scalar(select(func.count()).select_from(Todo).where(*conditions)) or 0
     pages = max(1, (total + limit - 1) // limit)
-    if page > pages:
+    if page > pages and not date_error:
         return RedirectResponse(url_with(request, page=pages), status_code=303)
     rows = await session.scalars(
-        select(Todo).order_by(Todo.id.desc()).offset((page - 1) * limit).limit(limit)
+        select(Todo)
+        .where(*conditions)
+        .order_by(Todo.id.desc())
+        .offset((min(page, pages) - 1) * limit)
+        .limit(limit)
     )
     return templates.TemplateResponse(
         request,
@@ -62,6 +88,10 @@ async def list_todos(
             "pages": pages,
             "total": total,
             "limit": limit,
+            "selected_tags": selected_tags,
+            "date_from": date_from,
+            "date_to": date_to,
+            "date_error": date_error,
         },
     )
 
