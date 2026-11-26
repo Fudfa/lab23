@@ -2,7 +2,6 @@ import pytest
 
 from app.team import TEAM
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 

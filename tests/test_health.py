@@ -8,7 +8,6 @@ from app import main
 from app.config import settings
 from app.models import User
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 

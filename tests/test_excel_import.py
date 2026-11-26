@@ -9,7 +9,6 @@ from app.config import settings
 from app.excel import EXCEL_COLUMNS, MAX_XLSX_SIZE
 from app.models import ImportLog, Source, Tag, Todo
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 

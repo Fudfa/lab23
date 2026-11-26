@@ -5,7 +5,6 @@ from sqlalchemy import select
 
 from app.models import Source, Tag, Todo
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 

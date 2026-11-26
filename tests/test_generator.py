@@ -10,8 +10,6 @@ from sqlalchemy.pool import NullPool
 from app import generator
 from app.models import Source, Tag, Todo
 
-pytest_plugins = ["tests.stand_a"]
-
 
 def seeded(seed):
     return random.Random(seed)  # noqa: S311 — тестовые данные с seed, не криптография

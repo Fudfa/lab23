@@ -4,7 +4,6 @@ from sqlalchemy import func, select
 from app.auth import COOKIE, decode_username
 from app.models import User
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 GOOD = {"username": "new_user", "password": "secret-pass", "password2": "secret-pass"}

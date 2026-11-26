@@ -96,22 +96,27 @@ async def client(app: Any) -> AsyncIterator[Any]:
 @pytest.fixture
 async def user(db_session: Any) -> Any:
     """Пользователь tester с паролем tester-pass."""
-    import hashlib
-
+    from app.auth import password_hash
     from app.models import User
 
-    # shortcut: хеш из стандартной библиотеки, пока A2 не добавил pwdlib; после A2 взять app.auth.password_hash
-    digest = hashlib.pbkdf2_hmac("sha256", b"tester-pass", b"tester", 1000).hex()
-    entity = User(username="tester", password_hash=digest)
+    entity = User(username="tester", password_hash=password_hash.hash("tester-pass"))
     db_session.add(entity)
     await db_session.commit()
     return entity
 
 
 @pytest.fixture
-async def auth_client(client: Any, user: Any) -> Any:
-    # shortcut: пока A2 не в main, входа нет и auth_client совпадает с client; после A2 вернуть вход по cookie
-    return client
+async def auth_client(app: Any, user: Any) -> AsyncIterator[Any]:
+    """Отдельный клиент с cookie входа user: анонимный client остаётся анонимным."""
+    from httpx import ASGITransport, AsyncClient
+
+    from app.auth import COOKIE, create_access_token
+
+    cookies = {COOKIE: create_access_token(user.username)}
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test", cookies=cookies
+    ) as http:
+        yield http
 
 
 @pytest.fixture

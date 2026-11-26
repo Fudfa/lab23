@@ -7,7 +7,6 @@ from openpyxl import load_workbook
 from app.excel import EXCEL_COLUMNS, XLSX_MEDIA_TYPE
 from app.models import Source, Tag, Todo
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 

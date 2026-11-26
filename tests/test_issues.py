@@ -7,7 +7,6 @@ from sqlalchemy import func, select
 from app import issues
 from app.models import Source, Tag, Todo
 
-pytest_plugins = ["tests.stand_a"]
 pytestmark = pytest.mark.anyio
 
 TOKEN = "test-token"  # noqa: S105 — фиктивное значение для MockTransport
