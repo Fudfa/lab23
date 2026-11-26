@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Импорт issues — ToDo{% endblock %}
+{% block content %}
+  <section class="card form-page" aria-labelledby="issues-title">
+    <h1 id="issues-title">Импорт issues</h1>
+    {% if error %}<div class="notice notice--error" role="alert">{{ error }}</div>{% endif %}
+    {% if imported is defined %}
+      <div class="notice notice--success" role="status">Импортировано {{ imported }} задач.</div>
+    {% endif %}
+    <form method="post" action="/import_issues"
+          data-confirm="Импортировать issues проекта как задачи?">
+      <div class="field">
+        <label for="project-url">URL проекта</label>
+        <input id="project-url" class="input" type="url" name="url"
+               placeholder="https://gitlab.com/group/project" value="{{ url or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="gitlab-token">Токен GitLab</label>
+        <input id="gitlab-token" class="input" type="password" name="token"
+               autocomplete="off" required>
+      </div>
+      <button class="btn btn--primary" type="submit">Импортировать</button>
+    </form>
+  </section>
+{% endblock %}

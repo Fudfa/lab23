@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 NAV: list[tuple[str, str]] = [
     ("/excel", "Экспорт и импорт"),
     ("/generator", "Генератор"),
+    ("/import_issues", "Импорт issues"),
     ("/import_log", "Журнал импорта"),
 ]
 

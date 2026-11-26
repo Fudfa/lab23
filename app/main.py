@@ -6,7 +6,7 @@ import anyio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, excel, generator
+from app import auth, excel, generator, issues
 from app.config import settings
 from app.db import SessionLocal
 
@@ -26,6 +26,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(excel.router)
     app.include_router(generator.router)
+    app.include_router(issues.router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
