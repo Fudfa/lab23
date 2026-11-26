@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ToDo{% endblock %}</title>
+</head>
+<body>
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Все страницы">
+      {% for path, label in NAV %}
+        <a href="{{ path }}">{{ label }}</a>{% if not loop.last %} <span aria-hidden="true">|</span>{% endif %}
+      {% endfor %}
+    </nav>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
