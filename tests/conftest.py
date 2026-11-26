@@ -1,0 +1,152 @@
+"""Фикстуры тестов по контракту SPEC §12.3. Приложение импортируется внутри фикстур: e2e-образ его не содержит."""
+
+import asyncio
+import os
+import subprocess
+import sys
+from collections.abc import AsyncIterator, Callable, Coroutine
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="session")
+def anyio_backend() -> str:
+    return "asyncio"
+
+
+async def _create_database(url: str) -> None:
+    from sqlalchemy import make_url, text
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from sqlalchemy.pool import NullPool
+
+    name = make_url(url).database
+    admin = create_async_engine(
+        make_url(url).set(database="postgres"), isolation_level="AUTOCOMMIT", poolclass=NullPool
+    )
+    async with admin.connect() as conn:
+        exists = await conn.scalar(
+            text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": name}
+        )
+        if not exists:
+            await conn.execute(text(f'CREATE DATABASE "{name}"'))
+    await admin.dispose()
+
+
+@pytest.fixture(scope="session")
+def database_url() -> str:
+    """Тестовая БД todo_test: создаётся, если её нет, миграции применяются один раз за прогон."""
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        pytest.fail("TEST_DATABASE_URL не задана: тесты не запускаются на рабочей БД")
+    asyncio.run(_create_database(url))
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=ROOT,
+        env={**os.environ, "DATABASE_URL": url},
+        check=True,
+        capture_output=True,
+    )
+    return url
+
+
+@pytest.fixture
+async def db_session(database_url: str) -> AsyncIterator[Any]:
+    """Одна транзакция на тест: commit приложения закрывает savepoint, после теста всё откатывается."""
+    from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+    from sqlalchemy.pool import NullPool
+
+    engine = create_async_engine(database_url, poolclass=NullPool)
+    async with engine.connect() as conn:
+        await conn.begin()
+        async with AsyncSession(
+            bind=conn, expire_on_commit=False, join_transaction_mode="create_savepoint"
+        ) as session:
+            yield session
+        await conn.rollback()
+    await engine.dispose()
+
+
+@pytest.fixture
+def app(db_session: Any) -> Any:
+    from app.db import get_session
+    from app.main import create_app
+
+    application = create_app()
+
+    async def session_override() -> AsyncIterator[Any]:
+        yield db_session
+
+    application.dependency_overrides[get_session] = session_override
+    return application
+
+
+@pytest.fixture
+async def client(app: Any) -> AsyncIterator[Any]:
+    from httpx import ASGITransport, AsyncClient
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        yield http
+
+
+@pytest.fixture
+async def user(db_session: Any) -> Any:
+    """Пользователь tester с паролем tester-pass."""
+    import hashlib
+
+    from app.models import User
+
+    # shortcut: хеш из стандартной библиотеки, пока A2 не добавил pwdlib; после A2 взять app.auth.password_hash
+    digest = hashlib.pbkdf2_hmac("sha256", b"tester-pass", b"tester", 1000).hex()
+    entity = User(username="tester", password_hash=digest)
+    db_session.add(entity)
+    await db_session.commit()
+    return entity
+
+
+@pytest.fixture
+async def auth_client(client: Any, user: Any) -> Any:
+    # shortcut: пока A2 не в main, входа нет и auth_client совпадает с client; после A2 вернуть вход по cookie
+    return client
+
+
+@pytest.fixture
+def todo_factory(db_session: Any) -> Callable[..., Coroutine[Any, Any, Any]]:
+    async def create(
+        title: str,
+        tag: Any = None,
+        completed: bool = False,
+        created_at: datetime | None = None,
+    ) -> Any:
+        from datetime import UTC
+
+        from app.models import Tag, Todo
+
+        created = created_at or datetime.now(UTC)
+        todo = Todo(
+            title=title,
+            tag=tag or Tag.PLANS,
+            completed=completed,
+            created_at=created,
+            closed_at=created if completed else None,
+        )
+        db_session.add(todo)
+        await db_session.commit()
+        return todo
+
+    return create
+
+
+@pytest.fixture
+def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """tmp_path вместо settings.data_dir, с подпапками uploads/ и imports/."""
+    from app.config import settings
+
+    (tmp_path / "uploads").mkdir()
+    (tmp_path / "imports").mkdir()
+    monkeypatch.setattr(settings, "data_dir", tmp_path)
+    return tmp_path
