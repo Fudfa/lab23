@@ -92,6 +92,10 @@ async def test_imports_two_pages_and_maps_fields(app, auth_client, db_session, u
     assert requests[0].url.params["per_page"] == "100"
     assert requests[0].url.params["order_by"] == "created_at"
     assert requests[0].url.params["sort"] == "asc"
+    task_list = await auth_client.get("/list?limit=100")
+    assert "Issue 150" in task_list.text
+    assert "автор tester" in task_list.text
+    assert ">issues<" in task_list.text
 
 
 @pytest.mark.parametrize(

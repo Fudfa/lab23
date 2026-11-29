@@ -5,13 +5,15 @@ from collections.abc import Sequence
 
 
 def make_xlsx(rows: Sequence[Sequence[object]], columns: Sequence[str] | None = None) -> bytes:
-    # уточнение: EXCEL_COLUMNS появится в B2; пока заголовок задаётся явно, без значения по умолчанию
+    if columns is None:
+        from app.excel import EXCEL_COLUMNS
+
+        columns = EXCEL_COLUMNS
     from openpyxl import Workbook
 
     workbook = Workbook()
     sheet = workbook.active
-    if columns is not None:
-        sheet.append(list(columns))
+    sheet.append(list(columns))
     for row in rows:
         sheet.append(list(row))
     buffer = io.BytesIO()
