@@ -8,11 +8,6 @@ from app.models import Source, Tag, Todo
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
 async def test_list_paginates(client, db_session):
     db_session.add_all(Todo(title=f"Запись {index:02d}") for index in range(11))
     await db_session.commit()
@@ -133,3 +128,25 @@ async def test_delete_one_and_page(auth_client, db_session):
 @pytest.mark.parametrize("params", [{}, {"ids": [0]}, {"ids": ["x"]}])
 async def test_invalid_delete_page(auth_client, params):
     assert (await auth_client.delete("/todos", params=params)).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("source", "has_author"), [(Source.CREATED, True), (Source.GENERATED, False)]
+)
+async def test_list_and_edit_show_task_origin(client, db_session, user, source, has_author):
+    todo = Todo(
+        title="Задача с источником", source=source, author_id=user.id if has_author else None
+    )
+    db_session.add(todo)
+    await db_session.commit()
+
+    author = user.username if has_author else "—"
+    badge = f'<span class="badge badge--source">{source.value}</span>'
+    listing = await client.get("/list")
+    assert listing.status_code == 200
+    assert f"<span>автор {author}</span>" in listing.text
+    assert badge in listing.text
+
+    detail = await client.get(f"/todos/{todo.id}")
+    assert detail.status_code == 200
+    assert f"Автор: {author} · Источник: {badge}" in detail.text

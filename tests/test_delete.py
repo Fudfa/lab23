@@ -8,11 +8,6 @@ from app.models import Todo
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
 async def test_range_delete_keeps_other_rows_and_reports_actual_count(auth_client, db_session):
     db_session.add_all(Todo(id=index, title=f"Задача {index}") for index in (4, 5, 6, 7, 8, 10))
     await db_session.commit()

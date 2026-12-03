@@ -9,11 +9,6 @@ from app.models import Tag, Todo
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
 async def test_list_preserves_params_on_edit_and_navigation(auth_client, db_session):
     db_session.add_all(
         Todo(title=f"Задача {index}", tag=Tag.STUDY, created_at=datetime(2026, 1, 1, tzinfo=UTC))

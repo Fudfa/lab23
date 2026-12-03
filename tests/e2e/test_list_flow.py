@@ -1,14 +1,14 @@
-"""Запустить отдельно с Playwright и BASE_URL тестового стенда с пустым списком."""
+"""Сценарии E2 и E3 на общем стенде Playwright."""
 
-import os
 from pathlib import Path
-from tempfile import mkdtemp
 from uuid import uuid4
 
-from playwright.sync_api import Page, expect, sync_playwright
+import pytest
 
 
-def check_list_flow(page: Page, base_url: str, username: str, artifacts: Path, width: int) -> None:
+def check_list_flow(page, base_url: str, username: str, artifacts: Path, width: int) -> None:
+    from playwright.sync_api import expect
+
     page.goto(f"{base_url}/list?page=3&limit=5")
     row = page.get_by_role("listitem").filter(has_text=f"{username} Задача 00")
     expect(row).to_be_visible()
@@ -41,7 +41,9 @@ def check_list_flow(page: Page, base_url: str, username: str, artifacts: Path, w
     page.screenshot(path=artifacts / f"team-{width}.png", full_page=True)
 
 
-def verify_list(page: Page, base_url: str, artifacts: Path, width: int) -> None:
+def verify_list(page, base_url: str, artifacts: Path, width: int) -> None:
+    from playwright.sync_api import expect
+
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on(
@@ -82,24 +84,13 @@ def verify_list(page: Page, base_url: str, artifacts: Path, width: int) -> None:
 
         check_list_flow(page, base_url, username, artifacts, width)
         assert not errors, errors
-        print(f"{width}px: E2 и E3 пройдены, график и главная открываются, ошибок консоли нет")
     finally:
         for path in created:
             page.request.delete(base_url + path)
 
 
-def main() -> None:
-    base_url = os.environ.get("BASE_URL", "http://localhost:8000").rstrip("/")
-    artifacts = Path(os.environ.get("E2E_ARTIFACTS") or mkdtemp(prefix="lab23-e2e-"))
-    artifacts.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        for width in (1280, 375):
-            page = browser.new_page(viewport={"width": width, "height": 900})
-            verify_list(page, base_url, artifacts, width)
-            page.close()
-        browser.close()
-
-
-if __name__ == "__main__":
-    main()
+@pytest.mark.e2e
+@pytest.mark.parametrize("width", [1280, 375])
+def test_list_flow(page, base_url: str, tmp_path: Path, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    verify_list(page, base_url, tmp_path, width)
