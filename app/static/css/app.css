@@ -946,6 +946,25 @@ main > nav > a:hover,
 }
 
 /* ---------- Telegram mini app (§8) ---------- */
+.tg-data {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.tg-data dt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.tg-data dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
 .tg .btn {
   min-height: 40px;
 }

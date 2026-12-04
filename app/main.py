@@ -6,7 +6,7 @@ import anyio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, excel, generator, issues, team, todos, visualize
+from app import auth, excel, generator, issues, team, tg, todos, visualize
 from app.config import settings
 from app.db import SessionLocal
 from app.web import add_error_handlers
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
     app.include_router(issues.router)
     app.include_router(todos.router)
     app.include_router(team.router)
+    app.include_router(tg.router)
     app.include_router(visualize.router)
 
     @app.get("/healthz")
