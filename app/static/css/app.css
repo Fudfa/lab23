@@ -141,7 +141,8 @@ main {
   padding: var(--space-12) var(--space-6);
 }
 
-main > * + * {
+/* :not() поднимает специфичность выше `form { margin: 0 }` */
+main > :not(:first-child) {
   margin-top: var(--space-6);
 }
 
@@ -229,6 +230,19 @@ main > * + * {
 
 .nav__user form {
   margin: 0;
+}
+
+/* Длинное имя не выталкивает «Выйти» за край на узком экране */
+.nav__user > span:first-child {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 479px) {
+  .nav__user > span:first-child {
+    max-width: 88px;
+  }
 }
 
 /* Меню для узких экранов: работает без JS и с клавиатуры */
@@ -421,7 +435,51 @@ fieldset {
   margin-bottom: var(--space-4);
 }
 
+.field > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+fieldset > legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+/* Чекбоксы прямо в fieldset (теги в фильтрах, «Выполнено» в задаче) */
+fieldset > label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-right: var(--space-4);
+}
+
+form.card > fieldset {
+  margin-bottom: var(--space-4);
+}
+
+form.card > .btn + a:not(.btn) {
+  margin-left: var(--space-4);
+}
+
+/* Короткие формы без класса прямо в main: размер страницы, массовое удаление */
+main > form:not([class]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+main > form:not([class]) > select,
+main > form:not([class]) > input {
+  flex: 0 1 140px;
+  width: auto;
+  min-width: 0;
+}
+
+main > form:not([class]) > label,
 .field > label,
+fieldset > legend,
 .field > legend {
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -431,6 +489,7 @@ fieldset {
 
 .input,
 .field input:not([type="checkbox"], [type="radio"], [type="file"]),
+input[type="number"],
 textarea,
 select {
   width: 100%;
@@ -561,13 +620,34 @@ input[type="file"] {
   box-shadow: var(--shadow-key);
 }
 
+/* Строка C1 — плоский список элементов: заголовок на всю ширину,
+   под ним бейджи, даты и автор, кнопки прижаты вправо. */
 .todo {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--space-3);
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--divider);
+}
+
+.todo > :first-child {
+  flex: 1 0 100%;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.todo > s:first-child {
+  color: var(--text-muted);
+}
+
+.todo > span:not(:first-child, .badge) {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.todo > a.btn {
+  margin-left: auto;
 }
 
 .todo:first-child {
@@ -589,12 +669,22 @@ input[type="file"] {
 
 @media (max-width: 479px) {
   .todo {
-    grid-template-columns: auto 1fr;
     padding: var(--space-4);
   }
 
-  .todo > :last-child {
-    grid-column: 2;
+  /* Автор — отдельной строкой, чтобы три кнопки встали в ряд под ним */
+  .todo > span:not(:first-child, .badge) {
+    flex-basis: 100%;
+  }
+
+  .todo > a.btn {
+    margin-left: 0;
+  }
+
+  main > form:not([class]) > select,
+  main > form:not([class]) > input {
+    flex: 1 1 0;
+    min-width: 64px;
   }
 }
 
@@ -646,12 +736,32 @@ input[type="file"] {
   max-width: 100%;
 }
 
-.table {
+/* main > table — таблица без класса на /visualize */
+.table,
+main > table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-md);
 }
 
+main > table tbody th {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--divider);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+main > table td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+main > table thead th:last-child {
+  text-align: right;
+}
+
+main > table thead th,
 .table th {
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-mono);
@@ -663,6 +773,7 @@ input[type="file"] {
   color: var(--text-secondary);
 }
 
+main > table td,
 .table td {
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--divider);
@@ -676,15 +787,24 @@ input[type="file"] {
 }
 
 /* ---------- пагинация (§5.10) ---------- */
-.pagination {
+/* main > nav — partials/pagination.html без класса */
+.pagination,
+main > nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+main > nav > span {
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+main > nav > a,
 .pagination a,
 .pagination span {
   display: inline-flex;
@@ -701,6 +821,7 @@ input[type="file"] {
   text-decoration: none;
 }
 
+main > nav > a:hover,
 .pagination a:hover {
   border-color: var(--color-iron);
   color: var(--text);
