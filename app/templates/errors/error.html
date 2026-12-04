@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ status_code }} — ToDo{% endblock %}
+{% block content %}
+  <section class="card form-page error-page" aria-labelledby="error-title">
+    <span class="eyebrow">Ошибка {{ status_code }}</span>
+    <h1 id="error-title">{{ title }}</h1>
+    <p>{{ detail }}</p>
+    <p><a class="btn btn--secondary" href="/list">К списку задач</a></p>
+  </section>
+{% endblock %}

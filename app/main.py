@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app import auth, excel, generator, issues, team, todos, visualize
 from app.config import settings
 from app.db import SessionLocal
+from app.web import add_error_handlers
 
 
 @asynccontextmanager
@@ -22,6 +23,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="ToDo", lifespan=lifespan)
+    add_error_handlers(app)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
     app.include_router(auth.router)
     app.include_router(excel.router)
