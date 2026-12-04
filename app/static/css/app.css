@@ -1,0 +1,838 @@
+/* Компоненты дизайн-системы, docs/design.md §3–§9. Только смысловые токены из tokens.css. */
+
+/* ---------- база ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  font-feature-settings: "calt", "kern", "liga";
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-4);
+  color: var(--text);
+}
+
+h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+  line-height: 1.15;
+  letter-spacing: 0.004em;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-iron);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.meta,
+time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* «К содержимому»: первая ссылка страницы, видна только при фокусе (§7) */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-mist);
+  color: var(--color-iron);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* ---------- раскладка (§4) ---------- */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--content) + 2 * var(--space-6));
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6);
+}
+
+main > * + * {
+  margin-top: var(--space-6);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+/* ---------- шапка (§5.1) ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: var(--space-3) 0;
+  padding-top: max(var(--space-3), env(safe-area-inset-top));
+  background: rgba(4, 5, 6, 0.72);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-notice);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand__mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--brand);
+}
+
+.nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  justify-content: center;
+}
+
+.nav__links a,
+.nav-menu a {
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.nav__links a:hover,
+.nav__links a[aria-current="page"],
+.nav-menu a:hover,
+.nav-menu a[aria-current="page"] {
+  color: var(--text);
+}
+
+.nav__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.nav__user form {
+  margin: 0;
+}
+
+/* Меню для узких экранов: работает без JS и с клавиатуры */
+.nav-menu {
+  display: none;
+  position: relative;
+}
+
+.nav-menu > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  padding: var(--space-2);
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-menu[open] > summary {
+  color: var(--text);
+}
+
+.nav-menu ul {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--space-2));
+  min-width: 220px;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-notice);
+  box-shadow: var(--shadow-overlay);
+}
+
+.nav-menu li a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+}
+
+.nav-menu li a:hover {
+  background: var(--surface-hover);
+}
+
+@media (max-width: 719px) {
+  .nav__links {
+    display: none;
+  }
+
+  .nav-menu {
+    display: block;
+  }
+}
+
+/* ---------- подвал (§5.2) ---------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: var(--space-8) 0;
+  padding-bottom: max(var(--space-8), env(safe-area-inset-bottom));
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.site-footer a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-footer a[aria-current="page"] {
+  color: var(--text);
+}
+
+.site-footer .sep {
+  color: var(--text-muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---------- кнопки (§5.3) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+
+.btn--primary {
+  background: var(--color-mist);
+  color: var(--color-iron);
+  box-shadow: var(--shadow-button);
+}
+
+.btn--primary:hover {
+  background: var(--color-white);
+}
+
+.btn--secondary {
+  border-color: var(--color-slate);
+}
+
+.btn--secondary:hover {
+  border-color: var(--color-iron);
+  color: var(--text);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.btn--danger {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.btn--danger:hover {
+  background: var(--danger-surface);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- поля (§5.4) ---------- */
+form {
+  margin: 0;
+}
+
+form + p {
+  margin-top: var(--space-4);
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.field > label,
+.field > legend {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+.input,
+.field input:not([type="checkbox"], [type="radio"], [type="file"]),
+textarea,
+select {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.input:hover,
+.field input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--color-ash);
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+}
+
+.field__hint,
+.field__error {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.field__error {
+  color: var(--danger);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0 var(--space-2) 0 0;
+  accent-color: var(--color-mist);
+  vertical-align: middle;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+input[type="file"] {
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-md);
+}
+
+/* ---------- чипы (§5.5) ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-slate);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.chip:has(input:checked) {
+  background: var(--surface-badge);
+  border-color: var(--color-iron);
+  color: var(--text);
+}
+
+.chip:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- карточки (§5.6, §5.15) ---------- */
+.card {
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-key);
+}
+
+.card--lg {
+  border-radius: var(--radius-card-lg);
+}
+
+.card--edge {
+  background: transparent;
+  box-shadow: var(--shadow-edge);
+}
+
+.form-page {
+  max-width: var(--form);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- список задач (§5.7) ---------- */
+.todo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-key);
+}
+
+.todo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--divider);
+}
+
+.todo:first-child {
+  border-top: 0;
+}
+
+.todo:hover {
+  background: var(--surface-hover);
+}
+
+.todo__title {
+  font-weight: var(--weight-medium);
+}
+
+.todo--done .todo__title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+@media (max-width: 479px) {
+  .todo {
+    grid-template-columns: auto 1fr;
+    padding: var(--space-4);
+  }
+
+  .todo > :last-child {
+    grid-column: 2;
+  }
+}
+
+/* ---------- бейджи (§5.8) ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-badge);
+  background: var(--surface-badge);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.badge--tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tag-plans);
+}
+
+.badge--study::before {
+  background: var(--tag-study);
+}
+
+.badge--personal::before {
+  background: var(--tag-personal);
+}
+
+.badge--plans::before {
+  background: var(--tag-plans);
+}
+
+.badge--source {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+/* ---------- таблица (§5.9) ---------- */
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.table .num,
+.table td[data-num] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- пагинация (§5.10) ---------- */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination a,
+.pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-slate);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.pagination a:hover {
+  border-color: var(--color-iron);
+  color: var(--text);
+}
+
+.pagination [aria-current="page"] {
+  background: var(--color-mist);
+  border-color: var(--color-mist);
+  color: var(--color-iron);
+}
+
+/* ---------- уведомления (§5.11) ---------- */
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-notice);
+  background: var(--surface-recessed);
+  color: var(--text);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.notice--info {
+  background: var(--info-surface);
+  border-color: var(--info-border);
+}
+
+.notice--success {
+  background: var(--success-surface);
+  border-color: var(--success-border);
+}
+
+.notice--error {
+  background: var(--danger-surface);
+  border-color: var(--danger-border);
+}
+
+.notice ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-6);
+}
+
+#notices:empty {
+  display: none;
+}
+
+/* ---------- пустое состояние (§5.12) ---------- */
+.empty {
+  padding: var(--space-10) var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-key);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty p {
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- картинки (§5.13) ---------- */
+.image,
+.todo-image {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-notice);
+}
+
+.thumbs {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.thumb img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.thumb input:checked + img {
+  outline: 2px solid var(--color-mist);
+  outline-offset: 2px;
+}
+
+/* ---------- страница ошибки ---------- */
+.error-page {
+  text-align: center;
+}
+
+.error-page .eyebrow {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- адаптивность (§4) ---------- */
+@media (max-width: 479px) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+
+  main {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .form-page .btn--primary,
+  .form-page button[type="submit"] {
+    width: 100%;
+  }
+}
+
+/* ---------- Telegram mini app (§8) ---------- */
+.tg .btn {
+  min-height: 40px;
+}
+
+/* ---------- движение (§7) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
