@@ -32,7 +32,7 @@
 - `POST /todos/{id}/image` — multipart `file` — 303 / 413 / 422 / 401 / 404.
 - `POST /todos/{id}/image/select` — форма `image` — 303 / 422 / 401 / 404.
 - `GET /uploads/{name}` — файл или 404.
-- Файлы: `app/images.py`, `app/templates/images/_todo_image.html`, `tests/test_images.py`, `tests/e2e/test_images.py`, правка `app/main.py` (роутер), строка `include` в `todos/edit.html` (шаблон C1, одна строка), правка `pyproject.toml` (Pillow).
+- Файлы: `app/images.py`, `app/templates/images/_todo_image.html`, `tests/test_images.py`, `tests/e2e/test_image_upload.py` (уточнение: имя `test_images.py` уже занято unit-тестами, pytest не собирает два модуля с одним именем), правка `app/main.py` (роутер), строка `include` в `todos/edit.html` (шаблон C1, одна строка), правка `pyproject.toml` (Pillow).
 
 ## Ошибки
 
@@ -58,7 +58,7 @@
   - выбор: успех, неверное имя — 422, отсутствующий файл — 422, `../../etc/passwd` — 422;
   - 404 на несуществующую задачу, 401 без входа.
 - Страница задачи: картинка видна, уведомление о дубликате.
-- e2e E5 (`tests/e2e/test_images.py`): загрузка картинки через интерфейс, уведомление о дубликате с кликабельным ID. Фикстура `make_png` из `tests/helpers.py`.
+- e2e E5 (`tests/e2e/test_image_upload.py` (уточнение: имя `test_images.py` уже занято unit-тестами, pytest не собирает два модуля с одним именем)): загрузка картинки через интерфейс, уведомление о дубликате с кликабельным ID. Фикстура `make_png` из `tests/helpers.py`.
 - Вручную: загрузка через Playwright MCP, снимки 1280 и 375 px.
 
 ## Не входит
