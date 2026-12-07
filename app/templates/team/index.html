@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Главная · ToDo{% endblock %}
+{% block content %}
+  <h1>ToDo</h1>
+  <p>Командное приложение для ведения задач. Создавайте задачи, отмечайте выполнение и обменивайтесь списками.</p>
+  <h2>Команда проекта</h2>
+  <div class="grid">
+    {% for member in team %}
+      <article class="card">
+        <h3>{{ member.full_name }}</h3>
+        <p>{{ member.stream }} · {{ member.role }}</p>
+        {% if member.done %}
+          <ul>
+            {% for code, title in member.done %}<li>{{ code }} · {{ title }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p>Выполненных задач пока нет.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% endblock %}

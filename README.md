@@ -6,7 +6,7 @@
 
 ## Статус
 
-Проект в разработке. Сейчас в репозитории задание и документация: это фаза 0 в [SPEC.md](SPEC.md) §11. Код появится после задачи A1.
+Проект в разработке, порядок работ — [SPEC.md](SPEC.md) §11. Готовы платформа и доступ (A1–A4), обмен данными (B1–B4), список задач (C1–C6) и тестовый стенд (D1). В работе оформление (D2), картинки (D3), Telegram (D4) и выпуск v2 (A5).
 
 ## Возможности (план)
 
@@ -27,7 +27,7 @@ Python 3.13, FastAPI, Jinja2, PostgreSQL 17, SQLAlchemy 2 (async) + asyncpg, Ale
 
 ## Запуск
 
-Работает после задачи A1. Нужен Docker с Compose v2.
+Нужен Docker с Compose v2.
 
 ```bash
 cp .env.example .env
@@ -43,7 +43,22 @@ docker compose up --build
 docker compose -f compose.yaml up --build
 ```
 
-Остальные команды (тесты, миграции, генератор, e2e) — в [AGENTS.md](AGENTS.md), раздел «Команды».
+При старте применяются миграции и создаётся учётная запись `user` с паролем `user`. Проверка, что приложение живо: http://localhost:8000/healthz. Тестовые задачи создаёт генератор:
+
+```bash
+docker compose run --rm app python -m app.generator 25
+```
+
+### Тесты
+
+```bash
+docker compose run --rm app pytest
+docker compose -p todo-e2e --profile e2e run --rm e2e
+```
+
+Первая команда — все тесты, кроме e2e; тесты идут в отдельной БД `todo_test` (`TEST_DATABASE_URL` из `.env`). Вторая — сценарии Playwright в отдельном compose-проекте `todo-e2e`, рабочие данные не затрагиваются. Скриншоты и трейсы падений лежат в `tests/e2e/artifacts/`.
+
+Остальные команды (миграции, линтеры) — в [AGENTS.md](AGENTS.md), раздел «Команды».
 
 ## Документы
 

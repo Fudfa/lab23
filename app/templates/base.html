@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ToDo{% endblock %}</title>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Вход">
+      {% if user %}
+        <span>{{ user }}</span> ·
+        <form method="post" action="/logout"><button class="btn btn--ghost" type="submit">Выйти</button></form>
+      {% else %}
+        <a class="btn btn--secondary" href="/login">Войти</a>
+        <a class="btn btn--ghost" href="/register">Регистрация</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Все страницы">
+      {% for path, label in NAV %}
+        <a href="{{ path }}">{{ label }}</a>{% if not loop.last %} <span aria-hidden="true">|</span>{% endif %}
+      {% endfor %}
+    </nav>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

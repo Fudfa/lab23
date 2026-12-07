@@ -1,0 +1,7 @@
+# Режим разработчика: подхватывается автоматически, команда с --reload задана в стадии dev.
+services:
+  app:
+    build:
+      target: dev
+    volumes:
+      - .:/code

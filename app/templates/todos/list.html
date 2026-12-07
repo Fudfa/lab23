@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Задачи · ToDo{% endblock %}
+{% block content %}
+  <h1>Задачи</h1>
+  {% if user %}{% include "todos/_add_form.html" %}{% endif %}
+  {% include "todos/_limit.html" %}
+  {% include "todos/_filters.html" %}
+  <p>Найдено: {{ total }}</p>
+  {% if date_error %}<p class="notice notice--error" role="alert">Дата „от“ позже даты „до“</p>{% endif %}
+  {% if todos %}
+    <ul class="todo-list">
+      {% for todo in todos %}{% include "todos/_row.html" %}{% endfor %}
+    </ul>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <p class="notice">Задач пока нет. {% if user %}Добавьте первую задачу.{% else %}<a href="/login">Войдите</a>, чтобы добавить задачу.{% endif %}</p>
+  {% endif %}
+  {% if user %}{% include "todos/_bulk.html" %}{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/todos.js') }}" defer></script>{% endblock %}

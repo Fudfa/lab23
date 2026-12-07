@@ -1,0 +1,7 @@
+{% if pages > 1 %}
+<nav aria-label="Страницы задач">
+  {% if page > 1 %}<a href="{{ url_with(request, page=page - 1) }}">Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_with(request, page=page + 1) }}">Вперёд</a>{% endif %}
+</nav>
+{% endif %}

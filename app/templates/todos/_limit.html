@@ -1,0 +1,12 @@
+<form action="/list" method="get">
+  <input type="hidden" name="page" value="1">
+  {% for key, value in request.query_params.multi_items() %}
+    {% if key in ("tag", "date_from", "date_to") %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+  {% endfor %}
+  <label for="list-limit">Показывать по</label>
+  <select id="list-limit" name="limit" data-submit-on-change>
+    {% if limit not in (5, 10, 20, 50, 100) %}<option selected>{{ limit }}</option>{% endif %}
+    {% for choice in (5, 10, 20, 50, 100) %}<option{% if choice == limit %} selected{% endif %}>{{ choice }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn--secondary">Применить размер страницы</button>
+</form>

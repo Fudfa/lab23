@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: pre-commit/action@v3.0.1
+      - run: cp .env.example .env
+      - run: docker compose config -q
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait db
+      - run: docker compose run --rm app alembic upgrade head
+      - run: docker compose run --rm app alembic check
+      - name: Require one Alembic head
+        run: test "$(docker compose run --rm app alembic heads | grep -c '(head)')" -eq 1
+      - run: docker compose run --rm app pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp .env.example .env
+      - run: docker compose -p todo-e2e --profile e2e run --rm e2e
+      - name: Upload browser artifacts
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: e2e-artifacts
+          path: tests/e2e/artifacts
+          if-no-files-found: ignore
+      - name: Stop e2e stack
+        if: always()
+        run: docker compose -p todo-e2e --profile e2e down -v

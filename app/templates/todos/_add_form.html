@@ -1,0 +1,14 @@
+<form class="card" action="/todos" method="post" data-method="POST">
+  <div class="field"><label for="title">Заголовок</label>
+    <textarea id="title" name="title" required maxlength="500"></textarea>
+  </div>
+  <div class="field"><label for="details">Детали</label>
+    <textarea id="details" name="details" maxlength="5000"></textarea>
+  </div>
+  <div class="field"><label for="tag">Тег</label>
+    <select id="tag" name="tag">
+      {% for tag in tags %}<option{% if tag.value == "планы" %} selected{% endif %}>{{ tag.value }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn--primary" type="submit">Добавить задачу</button>
+</form>

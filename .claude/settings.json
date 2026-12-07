@@ -1,0 +1,29 @@
+{
+  "model": "opusplan",
+  "env": {
+    "PONYTAIL_DEFAULT_MODE": "ultra"
+  },
+  "permissions": {
+    "deny": ["Read(./.env)"],
+    "ask": ["Bash(git push:*)", "Bash(docker compose down -v:*)"],
+    "allow": [
+      "Bash(docker compose run --rm app pytest:*)",
+      "Bash(docker compose config -q)",
+      "Bash(pre-commit run:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } },
+    "mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "mattpocock-skills@mattpocock": true,
+    "playwright@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true
+  }
+}

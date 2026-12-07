@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Экспорт и импорт — ToDo{% endblock %}
+{% block content %}
+  <section class="card form-page" aria-labelledby="excel-title">
+    <h1 id="excel-title">Экспорт и импорт</h1>
+    <p>Скачайте все задачи или загрузите книгу Excel.</p>
+    <p><a class="btn btn--secondary" href="/excel/export.xlsx">Скачать Excel</a></p>
+    <form method="post" action="/excel/import" enctype="multipart/form-data"
+          data-confirm="Импортировать задачи из файла?">
+      <div class="field">
+        <label for="excel-file">Файл Excel</label>
+        <input id="excel-file" class="input" type="file" name="file" accept=".xlsx" required>
+      </div>
+      <button class="btn btn--primary" type="submit">Импортировать</button>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,56 @@
+[project]
+name = "todo"
+version = "0.1.0"
+description = "ToDo на FastAPI — командная ЛР2"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "loguru>=0.8.0",
+    "matplotlib>=3.11.2",
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.3",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.3",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "squarify>=0.4.5",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-randomly>=5.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "PL", "RUF", "ASYNC", "S", "DTZ", "ANN", "PT", "FAST"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.pylint]
+max-args = 10
+
+[tool.ruff.lint.per-file-ignores]
+# PLC0415: conftest и helpers грузятся и в e2e-образе без приложения, поэтому импорты внутри функций.
+"tests/**" = ["S101", "PLR2004", "ANN", "PLC0415"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/bot.py"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not e2e' --strict-markers"
+markers = ["e2e: сценарии Playwright, запускаются отдельно в compose-профиле e2e"]
