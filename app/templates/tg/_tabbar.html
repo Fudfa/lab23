@@ -1,0 +1,29 @@
+{# Нижние вкладки mini app (спека 028): видны только внутри Telegram (html.tg), подключает base.html. #}
+{%- macro icon(paths) -%}
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ paths|safe }}</svg>
+{%- endmacro %}
+{%- set tabs = [
+  ("/list", "Задачи", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'),
+  ("/visualize", "Сводка", '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M12 13h9"/>'),
+  ("/excel", "Excel", '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 4v16"/>'),
+  ("/tg", "Профиль", '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>'),
+] %}
+{%- set tab_paths = tabs|map(attribute=0)|list %}
+{%- set more = NAV|rejectattr(0, "in", tab_paths)|list %}
+<nav class="tabbar" aria-label="Разделы mini app">
+  {% for path, label, paths in tabs %}
+    <a class="tabbar__tab" href="{{ path }}"{% if path == current %} aria-current="page"{% endif %}>
+      <span class="tabbar__icon">{{ icon(paths) }}</span><span class="tabbar__label">{{ label }}</span>
+    </a>
+  {% endfor %}
+  <details class="tabbar__more">
+    <summary class="tabbar__tab{% if current in more|map(attribute=0) %} tabbar__tab--active{% endif %}">
+      <span class="tabbar__icon">{{ icon('<circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/>') }}</span><span class="tabbar__label">Ещё</span>
+    </summary>
+    <ul>
+      {% for path, label in more %}
+        <li><a href="{{ path }}"{% if path == current %} aria-current="page"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </details>
+</nav>
