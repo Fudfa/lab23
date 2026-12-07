@@ -33,6 +33,7 @@ async def test_import_log_lists_and_downloads_original_file(
     assert "исходный.xlsx" in page.text
     assert "tester" in page.text
     assert f"/import_log/{log.id}/file" in page.text
+    assert '<time datetime="2026-11-26T10:00:00Z">' in page.text
     assert download.status_code == 200
     assert download.content == content
     assert "attachment" in download.headers["content-disposition"]

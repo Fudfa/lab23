@@ -104,6 +104,7 @@ async def test_generator_page_is_in_footer(client):
     assert response.status_code == 200
     assert 'action="/generate" data-method="POST" data-next="/list"' in response.text
     assert '<a href="/generator">Генератор</a>' in response.text
+    assert '<h1 id="generator-title">Генератор задач</h1>' in response.text
 
 
 async def _pop_todos(engine):
