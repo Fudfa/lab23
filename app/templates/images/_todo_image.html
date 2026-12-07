@@ -1,5 +1,5 @@
 {# Картинка задачи (D3): включается в todos/edit.html. Данные — глобальные функции из app/images.py. #}
-<section class="card" aria-labelledby="image-title">
+<section class="card stack" aria-labelledby="image-title">
   <h2 id="image-title">Картинка</h2>
   {% set dups = dup_ids(request) %}
   {% if dups %}

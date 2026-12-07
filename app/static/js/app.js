@@ -30,10 +30,11 @@ function confirmationFor(form, data) {
   return text;
 }
 
-// Время из <time datetime="…Z"> — в локальном времени браузера.
+// Время из <time datetime="…Z"> — в локальном времени браузера, без секунд, как на сервере.
+const timeFormat = new Intl.DateTimeFormat("ru", { dateStyle: "short", timeStyle: "short" });
 for (const time of document.querySelectorAll("time[datetime]")) {
   const date = new Date(time.dateTime);
-  if (!Number.isNaN(date.getTime())) time.textContent = date.toLocaleString("ru");
+  if (!Number.isNaN(date.getTime())) time.textContent = timeFormat.format(date);
 }
 
 for (const control of document.querySelectorAll("[data-submit-on-change]")) {

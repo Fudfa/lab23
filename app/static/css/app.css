@@ -667,18 +667,26 @@ input[type="file"] {
   text-decoration: line-through;
 }
 
-@media (max-width: 479px) {
-  .todo {
-    padding: var(--space-4);
-  }
-
-  /* Автор — отдельной строкой, чтобы три кнопки встали в ряд под ним */
+/* Уже ноутбука мета с двумя датами и три кнопки не помещаются в строку:
+   автор — отдельной строкой, чтобы кнопки встали одним рядом под ним */
+@media (max-width: 1023px) {
   .todo > span:not(:first-child, .badge) {
     flex-basis: 100%;
   }
 
   .todo > a.btn {
     margin-left: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .todo {
+    padding: var(--space-4);
+  }
+
+  /* Иначе «Изменить», «Не выполнено» и «Удалить» не влезают в 375 px */
+  .todo .btn {
+    padding-inline: var(--space-2);
   }
 
   main > form:not([class]) > select,
@@ -884,6 +892,15 @@ main > nav > a:hover,
 }
 
 /* ---------- картинки (§5.13) ---------- */
+/* Карточка-стопка (блок картинки D3): ровный отступ между картинкой и формами */
+.stack > * + * {
+  margin-top: var(--space-6);
+}
+
+.stack fieldset + .btn {
+  margin-top: var(--space-4);
+}
+
 .image,
 .todo-image {
   display: block;
