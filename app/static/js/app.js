@@ -1,5 +1,4 @@
-// Общий сценарий страниц (SPEC §8.5). Подключается из base.html после блока scripts:
-// если страница ещё грузит свой todos.js, тот обрабатывает форму первым и вызывает preventDefault.
+// Общий сценарий страниц (SPEC §8.5). Подключается из base.html после блока scripts.
 
 const notices = document.getElementById("notices");
 
