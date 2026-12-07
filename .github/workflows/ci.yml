@@ -18,6 +18,9 @@ jobs:
         with:
           python-version: "3.13"
       - uses: pre-commit/action@v3.0.1
+        env:
+          # Хук запрещает коммиты в main локально; в CI после merge он бы всегда падал.
+          SKIP: no-commit-to-branch
       - run: cp .env.example .env
       - run: docker compose config -q
 
