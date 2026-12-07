@@ -1,0 +1,93 @@
+/* Токены дизайн-системы, docs/design.md §2.1. Значения меняются только вместе с документом. */
+:root {
+  /* палитра референса */
+  --color-void-black: #040506;
+  --color-ink: #07080a;
+  --color-obsidian: #111214;
+  --color-graphite: #1b1c1e;  /* в референсе опечатка #1b1c1 */
+  --color-slate: #2f3031;
+  --color-hairline: #363739;
+  --color-iron: #454647;
+  --color-smoke: #6a6b6c;
+  --color-ash: #9c9c9d;
+  --color-mist: #e6e6e6;
+  --color-white: #ffffff;
+  --color-coral: #ff6363;
+  --color-ember: #452324;
+  --color-info: #56c2ff;
+  --color-success: #59d499;
+
+  /* смысловые: в компонентах используем только их */
+  --bg: var(--color-void-black);
+  --surface: var(--color-ink);
+  --surface-recessed: var(--color-obsidian);
+  --surface-badge: var(--color-graphite);
+  --surface-hover: rgba(255, 255, 255, 0.03);
+  --text: var(--color-white);
+  --text-secondary: var(--color-ash);      /* 7,4:1 на фоне — основной вторичный текст */
+  --text-muted: var(--color-smoke);        /* 3,8:1 — только крупный текст, плейсхолдеры, неактивное */
+  --divider: var(--color-graphite);        /* разделители строк внутри карточки */
+  --border: var(--color-hairline);         /* рамки карточек, шапки, подвала */
+  --border-control: var(--color-smoke);    /* рамки полей ввода: 3,8:1 */
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --focus: var(--color-info);
+  --brand: var(--color-coral);
+  --danger: var(--color-coral);
+  --danger-surface: var(--color-ember);
+  --info-surface: rgba(86, 194, 255, 0.08);
+  --info-border: rgba(86, 194, 255, 0.32);
+  --success-surface: rgba(89, 212, 153, 0.08);
+  --success-border: rgba(89, 212, 153, 0.32);
+  --danger-border: rgba(255, 99, 99, 0.4);
+  --tag-study: var(--color-info);
+  --tag-personal: var(--color-success);
+  --tag-plans: var(--color-ash);
+
+  /* типографика */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* отступы */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* радиусы */
+  --radius-badge: 6px;
+  --radius-control: 8px;
+  --radius-notice: 12px;
+  --radius-card: 16px;
+  --radius-card-lg: 20px;
+  --radius-pill: 9999px;
+
+  /* тени */
+  --shadow-key: rgba(255, 255, 255, 0.05) 0 1px 0 0 inset, rgba(255, 255, 255, 0.25) 0 0 0 1px,
+    rgba(0, 0, 0, 0.2) 0 -1px 0 0 inset;
+  --shadow-edge: rgb(27, 28, 30) 0 0 0 1px, rgb(7, 8, 10) 0 0 0 1px inset;
+  --shadow-button: rgba(0, 0, 0, 0.03) 0 7px 3px 0, rgba(0, 0, 0, 0.25) 0 4px 4px 0;
+  --shadow-overlay: rgba(0, 0, 0, 0.4) 0 4px 40px 8px, rgba(0, 0, 0, 0.8) 0 0 0 0.5px,
+    rgba(255, 255, 255, 0.3) 0 0.5px 0 0 inset;
+
+  /* раскладка */
+  --container: 1200px;
+  --content: 880px;
+  --form: 480px;
+}

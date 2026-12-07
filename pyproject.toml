@@ -5,6 +5,7 @@ description = "ToDo на FastAPI — командная ЛР2"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "aiogram>=3.34",
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.165.0",
@@ -50,6 +51,8 @@ max-args = 10
 [tool.coverage.run]
 source = ["app"]
 omit = ["app/bot.py"]
+# В CI /code смонтирован с хоста и не доступен на запись пользователю контейнера
+data_file = "/tmp/.coverage"
 
 [tool.pytest.ini_options]
 addopts = "-m 'not e2e' --strict-markers"
