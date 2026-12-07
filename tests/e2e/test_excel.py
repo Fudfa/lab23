@@ -22,8 +22,11 @@ def test_export_and_import_excel(page, base_url, tmp_path):
     page.get_by_label("Пароль").fill("user")
     page.get_by_role("button", name="Войти").click()
     expect(page).to_have_url(f"{base_url}/excel")
+    # Экспорт выгружает всю БД стенда: чистим её, чтобы в файле была только задача сценария.
+    assert page.request.delete(f"{base_url}/todos?all=true").ok
 
-    title = f"E4 {uuid4().hex[:10]}"
+    suffix = uuid4().hex[:10]
+    title = f"E4 {suffix}"
     created = page.request.post(
         f"{base_url}/todos",
         form={"title": title, "details": "Цикл Excel", "tag": "учёба"},
@@ -32,14 +35,14 @@ def test_export_and_import_excel(page, base_url, tmp_path):
 
     with page.expect_download() as download_info:
         page.get_by_role("link", name="Скачать Excel").click()
-    workbook = tmp_path / "todos.xlsx"
+    workbook = tmp_path / f"e4-{suffix}.xlsx"
     download_info.value.save_as(workbook)
 
     page.get_by_label("Файл Excel").set_input_files(workbook)
     page.get_by_role("button", name="Импортировать").click()
     expect(page.get_by_text("Импортировано 1 задач.")).to_be_visible()
     page.get_by_role("link", name="Открыть журнал").click()
-    expect(page.get_by_role("cell", name="todos.xlsx")).to_be_visible()
+    expect(page.get_by_role("cell", name=workbook.name)).to_be_visible()
 
     page.goto(f"{base_url}/list")
     rows = page.get_by_role("listitem").filter(has_text=title)
