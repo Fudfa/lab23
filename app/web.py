@@ -1,10 +1,16 @@
 """Шаблоны, список страниц и хелперы ссылок (SPEC §8.2, §8.6). Обработчики ошибок и оформление — D2."""
 
+from http import HTTPStatus
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
-from fastapi import Request
+from fastapi import FastAPI, Request, status
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from loguru import logger
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 # Единственный список страниц: пары (путь, подпись). Новая страница добавляет сюда строку.
 NAV: list[tuple[str, str]] = [
@@ -15,6 +21,7 @@ NAV: list[tuple[str, str]] = [
     ("/generator", "Генератор"),
     ("/import_issues", "Импорт issues"),
     ("/import_log", "Журнал импорта"),
+    ("/tg", "Telegram"),
 ]
 
 
@@ -57,3 +64,73 @@ templates = Jinja2Templates(
     directory=Path(__file__).parent / "templates", context_processors=[_user]
 )
 templates.env.globals.update(NAV=NAV, url_with=url_with)
+
+
+# Заголовки страницы ошибки; текст detail приходит из исключения.
+ERROR_TITLES = {
+    400: "Неверный запрос",
+    401: "Нужно войти",
+    403: "Нет доступа",
+    404: "Страница не найдена",
+    405: "Метод не поддерживается",
+    413: "Файл слишком большой",
+    422: "Проверьте введённые данные",
+}
+SERVER_ERROR = "Что-то пошло не так. Попробуйте ещё раз позже."
+# Стандартные английские фразы Starlette («Not Found») заменяются русскими.
+DEFAULT_DETAILS = {
+    404: "Такой страницы нет. Проверьте адрес.",
+    405: "Это действие здесь недоступно.",
+}
+
+
+def wants_html(request: Request) -> bool:
+    """HTML-запрос по SPEC §8.3: браузер просит text/html, fetch и API — нет."""
+    return "text/html" in request.headers.get("accept", "")
+
+
+def error_page(request: Request, status_code: int, detail: str) -> Response:
+    title = ERROR_TITLES.get(status_code, "Ошибка")
+    return templates.TemplateResponse(
+        request,
+        "errors/error.html",
+        {"status_code": status_code, "title": title, "detail": detail},
+        status_code=status_code,
+    )
+
+
+def _detail(exc: StarletteHTTPException) -> object:
+    if exc.detail == HTTPStatus(exc.status_code).phrase:
+        return DEFAULT_DETAILS.get(exc.status_code, ERROR_TITLES.get(exc.status_code, exc.detail))
+    return exc.detail
+
+
+async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
+    detail = _detail(exc)
+    if not wants_html(request):
+        return JSONResponse({"detail": detail}, exc.status_code, headers=exc.headers)
+    if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+        path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        return RedirectResponse(f"/login?next={quote(path, safe='')}", status.HTTP_303_SEE_OTHER)
+    text = detail if isinstance(detail, str) else ERROR_TITLES.get(exc.status_code, "Ошибка")
+    return error_page(request, exc.status_code, text)
+
+
+async def validation_error(request: Request, exc: RequestValidationError) -> Response:
+    if not wants_html(request):
+        return await request_validation_exception_handler(request, exc)
+    return error_page(request, 422, "Проверьте поля формы и отправьте ещё раз.")
+
+
+async def server_error(request: Request, exc: Exception) -> Response:
+    logger.opt(exception=exc).error("Необработанная ошибка {} {}", request.method, request.url.path)
+    if not wants_html(request):
+        return JSONResponse({"detail": SERVER_ERROR}, status.HTTP_500_INTERNAL_SERVER_ERROR)
+    return error_page(request, status.HTTP_500_INTERNAL_SERVER_ERROR, SERVER_ERROR)
+
+
+def add_error_handlers(app: FastAPI) -> None:
+    """Ответы об ошибках по SPEC §8.3: страница для браузера, JSON для остальных."""
+    app.add_exception_handler(StarletteHTTPException, http_error)
+    app.add_exception_handler(RequestValidationError, validation_error)
+    app.add_exception_handler(Exception, server_error)
