@@ -8,11 +8,6 @@ from app.visualize import counts_by_tag
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
 async def test_chart_and_table_update_after_adding_tasks(client, db_session):
     empty = await client.get("/visualize.png")
     assert empty.status_code == 200

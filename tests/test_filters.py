@@ -8,11 +8,6 @@ pytestmark = pytest.mark.anyio
 
 
 @pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
-@pytest.fixture
 async def tagged_todos(db_session):
     moments = (
         ("До интервала", Tag.STUDY, datetime(2026, 1, 9, 23, 59, 59, tzinfo=UTC)),

@@ -1,13 +1,12 @@
 from datetime import UTC, datetime
-from io import BytesIO
 
 import pytest
-from openpyxl import Workbook
 from sqlalchemy import func, select
 
 from app.config import settings
 from app.excel import EXCEL_COLUMNS, MAX_XLSX_SIZE
 from app.models import ImportLog, Source, Tag, Todo
+from tests.helpers import make_xlsx as build_xlsx
 
 pytestmark = pytest.mark.anyio
 
@@ -17,14 +16,9 @@ def naive_datetime(*args):
 
 
 def make_xlsx(rows, columns=EXCEL_COLUMNS):
-    output = BytesIO()
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.append(list(columns))
-    for row in rows:
-        sheet.append([row.get(column) for column in columns])
-    workbook.save(output)
-    return output.getvalue()
+    values = [[row.get(column) for column in columns] for row in rows]
+    helper_columns = None if tuple(columns) == EXCEL_COLUMNS else columns
+    return build_xlsx(values, helper_columns)
 
 
 def valid_row(**changes):
@@ -87,6 +81,10 @@ async def test_import_creates_todos_log_and_file(
     assert log is not None
     assert log.rows == 2
     assert (tmp_path / "imports" / log.stored_name).read_bytes() == content
+    task_list = await auth_client.get("/list")
+    assert "Из Excel" in task_list.text
+    assert "автор tester" in task_list.text
+    assert ">exported<" in task_list.text
 
 
 @pytest.mark.parametrize(
