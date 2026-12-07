@@ -60,6 +60,22 @@ docker compose -p todo-e2e --profile e2e run --rm e2e
 
 Остальные команды (миграции, линтеры) — в [AGENTS.md](AGENTS.md), раздел «Команды».
 
+### Telegram
+
+Бот открывает приложение как mini app по HTTPS через ngrok. Подготовка (один раз, вручную):
+
+1. Создать бота у [@BotFather](https://t.me/BotFather) и записать токен в `.env`: `BOT_TOKEN=…`.
+2. Завести аккаунт [ngrok](https://ngrok.com), взять токен и бесплатный статический домен: `NGROK_AUTHTOKEN=…`, `NGROK_DOMAIN=имя.ngrok-free.app`.
+3. В `.env`: `WEBAPP_URL=https://имя.ngrok-free.app/list` и `COOKIE_SECURE=true` (вход работает только по HTTPS).
+
+Запуск со всеми сервисами Telegram:
+
+```bash
+docker compose --profile tg up --build
+```
+
+В боте: `/start` → кнопка «Открыть ToDo» → список задач. Страница `/tg` внутри Telegram показывает данные пользователя. Без профиля `tg` приложение запускается как обычно и токены не нужны.
+
 ## Документы
 
 | Файл | Что внутри |

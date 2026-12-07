@@ -45,6 +45,28 @@ services:
     volumes:
       - ./tests:/code/tests
 
+  # Telegram (D4): docker compose --profile tg up --build. Токены и домен — в .env.
+  bot:
+    build:
+      context: .
+      target: prod
+    profiles: ["tg"]
+    env_file: .env
+    command: ["python", "-m", "app.bot"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  ngrok:
+    image: ngrok/ngrok:3.39.13-alpine
+    profiles: ["tg"]
+    command: ["http", "app:8000", "--url=${NGROK_DOMAIN:-}"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+
 volumes:
   pgdata:
   appdata:

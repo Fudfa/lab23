@@ -21,6 +21,7 @@ NAV: list[tuple[str, str]] = [
     ("/generator", "Генератор"),
     ("/import_issues", "Импорт issues"),
     ("/import_log", "Журнал импорта"),
+    ("/tg", "Telegram"),
 ]
 
 
