@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Картинка не загружена — ToDo{% endblock %}
+{% block content %}
+  <section class="card form-page" aria-labelledby="image-result-title">
+    <h1 id="image-result-title">Картинка не загружена</h1>
+    <div class="notice notice--error" role="alert">{{ error }}</div>
+    <p><a class="btn btn--secondary" href="/todos/{{ todo_id }}?next={{ next_url | urlencode }}">Вернуться к задаче</a></p>
+  </section>
+{% endblock %}
