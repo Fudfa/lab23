@@ -2,7 +2,19 @@
 
 const notices = document.getElementById("notices");
 
+// Telegram mini app (SPEC §9 D4, спека 028, docs/design.md §8): внутри Telegram initData не пустой.
+const webApp = window.Telegram && window.Telegram.WebApp;
+const inTelegram = Boolean(webApp && webApp.initData);
+
+// Вибро-отклик: "selection" — смена вкладки, "success" и "error" — результат запроса.
+function haptic(kind) {
+  if (!inTelegram || !webApp.isVersionAtLeast("6.1")) return;
+  if (kind === "selection") webApp.HapticFeedback.selectionChanged();
+  else webApp.HapticFeedback.notificationOccurred(kind);
+}
+
 function showError(form, text) {
+  haptic("error");
   let alert = form.querySelector('[role="alert"]');
   if (!alert) {
     alert = document.createElement("p");
@@ -69,6 +81,7 @@ document.addEventListener("submit", async (event) => {
   try {
     const response = await fetch(url, options);
     if (response.ok) {
+      haptic("success");
       window.location.assign(form.dataset.next || window.location.href);
       return;
     }
@@ -90,12 +103,35 @@ document.addEventListener("submit", async (event) => {
   }
 });
 
-// Telegram mini app (SPEC §9 D4, docs/design.md §8): внутри Telegram initData не пустой.
-const webApp = window.Telegram && window.Telegram.WebApp;
-if (webApp && webApp.initData) {
+// Кнопка бота «Новая задача» открывает /list#title: сразу в поле заголовка.
+if (window.location.hash === "#title") document.getElementById("title")?.focus();
+
+// Возможности новых клиентов Telegram включаются по версии, старые их пропускают.
+if (inTelegram) {
   document.documentElement.classList.add("tg");
   webApp.ready();
   webApp.expand();
-  webApp.setHeaderColor("#040506");
-  webApp.setBackgroundColor("#040506");
+  if (webApp.isVersionAtLeast("6.9")) {
+    webApp.setHeaderColor("#040506");
+    webApp.setBackgroundColor("#040506");
+  }
+  if (webApp.isVersionAtLeast("7.7")) webApp.disableVerticalSwipes();
+  if (webApp.isVersionAtLeast("7.10")) webApp.setBottomBarColor("#040506");
+
+  // «Назад» Telegram — на страницах, которых нет среди вкладок.
+  const tabs = [...document.querySelectorAll("a.tabbar__tab")].map((tab) => tab.pathname);
+  if (webApp.isVersionAtLeast("6.1")) {
+    if (tabs.includes(window.location.pathname)) {
+      webApp.BackButton.hide();
+    } else {
+      webApp.BackButton.onClick(() => {
+        if (window.history.length > 1) window.history.back();
+        else window.location.assign("/list");
+      });
+      webApp.BackButton.show();
+    }
+  }
+  for (const tab of document.querySelectorAll(".tabbar__tab")) {
+    tab.addEventListener("click", () => haptic("selection"));
+  }
 }
