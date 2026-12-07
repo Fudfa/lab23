@@ -9,8 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+  {#- Только путь: за HTTPS-прокси (ngrok) приложение видит http, и абсолютный http:// заблокирован #}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css').path }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css').path }}">
   <!-- defer сохраняет порядок: SDK Telegram выполнится раньше tg.js и app.js -->
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
@@ -63,6 +64,6 @@
   </footer>
   {% include "tg/_tabbar.html" %}
   {% block scripts %}{% endblock %}
-  <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/app.js').path }}" defer></script>
 </body>
 </html>
