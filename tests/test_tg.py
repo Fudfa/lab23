@@ -238,3 +238,15 @@ async def test_tg_script_is_served(client):
 
 def test_telegram_is_in_nav():
     assert ("/tg", "Telegram") in NAV
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("path", ["/", "/list", "/tg"])
+async def test_static_links_have_no_scheme_for_https_proxy(client, path):
+    """Через ngrok страница по https, а приложение видит http: абсолютный http:// блокируется."""
+    response = await client.get(path, headers={"Accept": "text/html"})
+
+    assert 'href="/static/css/tokens.css"' in response.text
+    assert 'href="/static/css/app.css"' in response.text
+    assert 'src="/static/js/app.js"' in response.text
+    assert "://test/static/" not in response.text
