@@ -1,5 +1,6 @@
 """Шаблоны, список страниц и хелперы ссылок (SPEC §8.2, §8.6). Обработчики ошибок и оформление — D2."""
 
+import traceback
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -123,7 +124,10 @@ async def validation_error(request: Request, exc: RequestValidationError) -> Res
 
 
 async def server_error(request: Request, exc: Exception) -> Response:
-    logger.opt(exception=exc).error("Необработанная ошибка {} {}", request.method, request.url.path)
+    # Обычный traceback без значений переменных: loguru с diagnose вывел бы их,
+    # а там токены и пароли из форм (SPEC §9 B4: токен не логируется).
+    trace = "".join(traceback.format_exception(exc))
+    logger.error("Необработанная ошибка {} {}\n{}", request.method, request.url.path, trace)
     if not wants_html(request):
         return JSONResponse({"detail": SERVER_ERROR}, status.HTTP_500_INTERNAL_SERVER_ERROR)
     return error_page(request, status.HTTP_500_INTERNAL_SERVER_ERROR, SERVER_ERROR)

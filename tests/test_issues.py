@@ -218,3 +218,43 @@ async def test_import_issues_page_and_auth(client):
     assert 'autocomplete="off"' in page.text
     assert "data-confirm=" in page.text
     assert anonymous.status_code == 401
+
+
+async def test_token_is_not_logged(app, auth_client, caplog):
+    """SPEC §9 B4: токена нет ни в loguru, ни в стандартном logging (httpx)."""
+    from loguru import logger
+
+    def timeout(request):
+        raise httpx.TimeoutException("slow", request=request)
+
+    def crash(request):
+        raise RuntimeError("сбой транспорта")
+
+    scenarios = [
+        (lambda request: httpx.Response(200, json=[gitlab_issue()]), 200),
+        (lambda request: httpx.Response(401, json={"message": "401 Unauthorized"}), 422),
+        (timeout, 422),
+    ]
+    messages: list[str] = []
+    sink_id = logger.add(messages.append, level="DEBUG", format="{message}\n{exception}")
+    caplog.set_level("DEBUG")
+    try:
+        for handler, status in scenarios:
+            client = mock_client(app, handler)
+            try:
+                assert (await post_import(auth_client)).status_code == status
+            finally:
+                await client.aclose()
+        # Непредвиденная ошибка уходит в обработчик 500, он пишет traceback в лог.
+        client = mock_client(app, crash)
+        try:
+            with pytest.raises(RuntimeError):
+                await post_import(auth_client)
+        finally:
+            await client.aclose()
+    finally:
+        logger.remove(sink_id)
+
+    logged = "\n".join(messages) + caplog.text
+    assert "Необработанная ошибка POST /import_issues" in logged
+    assert TOKEN not in logged
