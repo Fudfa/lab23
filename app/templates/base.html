@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- defer сохраняет порядок: SDK Telegram выполнится раньше tg.js и app.js -->
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">К содержимому</a>
