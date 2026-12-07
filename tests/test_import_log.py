@@ -69,3 +69,25 @@ async def test_import_log_missing_record(client):
     response = await client.get("/import_log/999999/file")
 
     assert response.status_code == 404
+
+
+async def test_import_log_file_rejects_out_of_range_id(client):
+    response = await client.get("/import_log/99999999999/file")
+
+    assert response.status_code == 422
+
+
+async def test_import_log_missing_record_json(client):
+    response = await client.get("/import_log/999999/file", headers={"Accept": "application/json"})
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Файл импорта не найден"}
+
+
+async def test_import_log_missing_record_html_page(client):
+    response = await client.get("/import_log/999999/file", headers={"Accept": "text/html"})
+
+    assert response.status_code == 404
+    assert "text/html" in response.headers["content-type"]
+    assert "Файл импорта не найден" in response.text
+    assert 'class="site-footer"' in response.text
