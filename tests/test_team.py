@@ -5,11 +5,6 @@ from app.team import TEAM
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
 async def test_home_shows_the_team(client):
     response = await client.get("/")
     assert response.status_code == 200

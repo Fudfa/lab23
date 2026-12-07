@@ -2,31 +2,66 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#040506">
   <title>{% block title %}ToDo{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+  <!-- defer сохраняет порядок: SDK Telegram выполнится раньше tg.js и app.js -->
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#content">К содержимому</a>
+  {%- set current = request.url.path %}
   <header class="site-header">
-    <nav class="nav" aria-label="Вход">
-      {% if user %}
-        <span>{{ user }}</span> ·
-        <form method="post" action="/logout"><button class="btn btn--ghost" type="submit">Выйти</button></form>
-      {% else %}
-        <a class="btn btn--secondary" href="/login">Войти</a>
-        <a class="btn btn--ghost" href="/register">Регистрация</a>
-      {% endif %}
-    </nav>
+    <div class="container">
+      <nav class="nav" aria-label="Основная навигация">
+        <a class="brand" href="/"><span class="brand__mark" aria-hidden="true"></span>ToDo</a>
+        <details class="nav-menu">
+          <summary>Меню</summary>
+          <ul>
+            {% for path, label in NAV %}
+              <li><a href="{{ path }}"{% if path == current %} aria-current="page"{% endif %}>{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        </details>
+        <ul class="nav__links">
+          {% for path, label in NAV %}
+            <li><a href="{{ path }}"{% if path == current %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+        <div class="nav__user">
+          {% if user %}
+            <span>{{ user }}</span>
+            <span aria-hidden="true">·</span>
+            <form method="post" action="/logout"><button class="btn btn--ghost" type="submit">Выйти</button></form>
+          {% else %}
+            <a class="btn btn--secondary" href="/login">Войти</a>
+            <a class="btn btn--ghost" href="/register">Регистрация</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
   </header>
-  <main id="content">
+  <main id="content" tabindex="-1">
+    <div id="notices" aria-live="polite"></div>
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <nav aria-label="Все страницы">
-      {% for path, label in NAV %}
-        <a href="{{ path }}">{{ label }}</a>{% if not loop.last %} <span aria-hidden="true">|</span>{% endif %}
-      {% endfor %}
-    </nav>
+    <div class="container">
+      <nav aria-label="Все страницы">
+        {% for path, label in NAV %}
+          <a href="{{ path }}">{{ label }}</a>{% if not loop.last %} <span class="sep" aria-hidden="true">|</span>{% endif %}
+        {% endfor %}
+      </nav>
+      <p>ЛР2 · ToDo на FastAPI · команда из четырёх участников</p>
+    </div>
   </footer>
   {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 </body>
 </html>

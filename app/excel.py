@@ -10,7 +10,8 @@ from typing import Annotated
 
 import anyio
 import pandas as pd
-from fastapi import APIRouter, File, Request, UploadFile, status
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
+from fastapi import Path as PathParam
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -35,6 +36,8 @@ XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.s
 MAX_XLSX_SIZE = 5 * 1024 * 1024
 MAX_IMPORT_ROWS = 10_000
 MAX_SHOWN_ERRORS = 50
+LogId = Annotated[int, PathParam(ge=1, le=2147483647)]
+LOG_FILE_NOT_FOUND = "Файл импорта не найден"
 
 router = APIRouter()
 
@@ -339,20 +342,16 @@ async def import_log_page(request: Request, session: SessionDep) -> HTMLResponse
 
 
 @router.get("/import_log/{log_id}/file")
-async def import_log_file(log_id: int, session: SessionDep) -> Response:
+async def import_log_file(log_id: LogId, session: SessionDep) -> Response:
     log = await session.get(ImportLog, log_id)
     if log is None:
-        return _not_found()
+        raise HTTPException(status.HTTP_404_NOT_FOUND, LOG_FILE_NOT_FOUND)
     imports_dir = await run_in_threadpool(Path(settings.data_dir, "imports").resolve, False)
     candidate = await run_in_threadpool((imports_dir / log.stored_name).resolve, False)
     if candidate.parent != imports_dir or not await anyio.Path(candidate).is_file():
-        return _not_found()
+        raise HTTPException(status.HTTP_404_NOT_FOUND, LOG_FILE_NOT_FOUND)
     return FileResponse(
         candidate,
         media_type=XLSX_MEDIA_TYPE,
         filename=log.filename,
     )
-
-
-def _not_found() -> Response:
-    return Response("Файл импорта не найден", status_code=status.HTTP_404_NOT_FOUND)

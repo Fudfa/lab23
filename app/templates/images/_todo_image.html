@@ -1,0 +1,43 @@
+{# Картинка задачи (D3): включается в todos/edit.html. Данные — глобальные функции из app/images.py. #}
+<section class="card stack" aria-labelledby="image-title">
+  <h2 id="image-title">Картинка</h2>
+  {% set dups = dup_ids(request) %}
+  {% if dups %}
+    <p class="notice notice--info" role="status">Такая картинка уже есть в задачах:
+      {% for id in dups %}<a href="/todos/{{ id }}">#{{ id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+  {% endif %}
+  {% if todo.image %}
+    <img class="todo-image" src="/uploads/{{ todo.image }}" alt="Картинка задачи „{{ todo.title }}“">
+  {% else %}
+    <p>У задачи нет картинки.</p>
+  {% endif %}
+  {% if user %}
+    <form method="post" action="/todos/{{ todo.id }}/image" enctype="multipart/form-data">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="image-file">Загрузить картинку (PNG, JPEG, GIF или WEBP, до 5 МБ)</label>
+        <input id="image-file" type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+      </div>
+      <button class="btn btn--primary" type="submit">Загрузить</button>
+    </form>
+    {% set images = uploaded_images() %}
+    {% if images %}
+      <form method="post" action="/todos/{{ todo.id }}/image/select">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <fieldset>
+          <legend>Или выберите загруженную раньше</legend>
+          <div class="thumbs">
+            {% for name in images %}
+              <label class="thumb">
+                <input class="visually-hidden" type="radio" name="image" value="{{ name }}"{% if name == todo.image %} checked{% endif %} required>
+                <img src="/uploads/{{ name }}" alt="Картинка {{ loop.index }} из {{ images|length }}" width="96" height="96" loading="lazy">
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <button class="btn btn--secondary" type="submit">Выбрать</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>

@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     access_token_minutes: int = 1440
     cookie_secure: bool = False
     data_dir: Path = Path("/data")
+    # Telegram (D4): пустые значения допустимы, без профиля tg бот не запускается.
+    bot_token: str = ""
+    webapp_url: str = ""
 
 
 settings = Settings()
