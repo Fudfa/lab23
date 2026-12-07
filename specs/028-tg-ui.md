@@ -97,7 +97,7 @@
   - описание не длиннее 512 символов, короткое — не длиннее 120;
   - `GET /list` содержит панель вкладок: ссылки `/list`, `/visualize`, `/excel`, `/tg`, у `/list` есть `aria-current="page"`, «Ещё» содержит остальные пункты `NAV`;
   - `GET /tg` содержит прежние `id`, блок аватарки и поля «Платформа» и «Premium».
-- `tests/e2e/test_tg.py` (новый): Playwright подменяет `telegram-web-app.js` через `page.route` фейковым `Telegram.WebApp` с пользователем. Сеть не используется. Проверяется:
+- `tests/e2e/test_tg_miniapp.py` (новый): Playwright подменяет `telegram-web-app.js` через `page.route` фейковым `Telegram.WebApp` с пользователем. Сеть не используется. Проверяется:
   - на `/list` у `html` класс `tg`, панель вкладок видна, «Меню» скрыто;
   - на странице задачи вызван `BackButton.show()`, на `/list` — `BackButton.hide()`;
   - нажатие вкладки вызывает `selectionChanged()`, «Выполнено» — `notificationOccurred("success")`;
