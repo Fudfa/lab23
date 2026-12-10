@@ -53,6 +53,8 @@ async def test_imports_two_pages_and_maps_fields(app, auth_client, db_session, u
 
     def handler(request):
         requests.append(request)
+        if not request.url.path.endswith("/issues"):
+            return httpx.Response(404)
         page = request.url.params["page"]
         if page == "1":
             payload = [gitlab_issue(i) for i in range(1, 101)]
@@ -86,12 +88,14 @@ async def test_imports_two_pages_and_maps_fields(app, auth_client, db_session, u
     assert todos[-1].closed_at == datetime(2026, 11, 21, 11, tzinfo=UTC)
     assert len(todos[-1].details) == 5000
     assert todos[-1].details.endswith("…")
-    assert len(requests) == 2
-    assert requests[0].headers["PRIVATE-TOKEN"] == TOKEN
-    assert requests[0].url.raw_path.split(b"?", 1)[0].endswith(b"/group%2Fproject/issues")
-    assert requests[0].url.params["per_page"] == "100"
-    assert requests[0].url.params["order_by"] == "created_at"
-    assert requests[0].url.params["sort"] == "asc"
+    issue_requests = [item for item in requests if item.url.path.endswith("/issues")]
+    assert len(issue_requests) == 2
+    assert "PRIVATE-TOKEN" not in requests[0].headers
+    assert issue_requests[0].headers["PRIVATE-TOKEN"] == TOKEN
+    assert issue_requests[0].url.raw_path.split(b"?", 1)[0].endswith(b"/group%2Fproject/issues")
+    assert issue_requests[0].url.params["per_page"] == "100"
+    assert issue_requests[0].url.params["order_by"] == "created_at"
+    assert issue_requests[0].url.params["sort"] == "asc"
     task_list = await auth_client.get("/list?limit=100")
     assert "Issue 150" in task_list.text
     assert "автор tester" in task_list.text
@@ -206,23 +210,31 @@ async def test_invalid_issue_rejects_whole_import(app, auth_client, db_session, 
     assert await count_todos(db_session) == 0
 
 
-async def test_public_project_imports_without_token(app, auth_client, db_session):
+@pytest.mark.parametrize("token", ["", "wrong-token", " "])
+async def test_public_project_imports_with_any_token(app, auth_client, db_session, token):
     requests = []
 
     def handler(request):
         requests.append(request)
-        return httpx.Response(200, json=[gitlab_issue()])
+        if request.url.path.endswith("/issues"):
+            return httpx.Response(200, json=[gitlab_issue()])
+        return httpx.Response(
+            200, json={"visibility": "public", "path_with_namespace": "group/project"}
+        )
 
     client = mock_client(app, handler)
     try:
-        response = await post_import(auth_client, token="")
+        response = await post_import(auth_client, token=token)
     finally:
         await client.aclose()
 
     assert response.status_code == 200
     assert "Импортировано 1 задач" in response.text
     assert await count_todos(db_session) == 1
+    assert requests[0].url.raw_path == b"/api/v4/projects/group%2Fproject"
     assert "PRIVATE-TOKEN" not in requests[0].headers
+    assert requests[1].url.path.endswith("/issues")
+    assert "PRIVATE-TOKEN" not in requests[1].headers
 
 
 @pytest.mark.parametrize(
@@ -253,7 +265,7 @@ async def test_import_issues_page_and_auth(client):
     assert page.status_code == 200
     assert 'type="password"' in page.text
     assert 'autocomplete="off"' in page.text
-    assert "Для открытого проекта не нужен" in page.text
+    assert "Открытый проект импортируется без токена" in page.text
     assert 'name="token"' in page.text
     assert "required" not in page.text.split('name="token"', 1)[1].split(">", 1)[0]
     assert "data-confirm=" in page.text

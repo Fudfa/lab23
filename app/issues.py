@@ -109,6 +109,25 @@ def issue_to_todo(issue: object, author_id: int) -> Todo:
     )
 
 
+def _project_endpoint(project: GitLabProject) -> str:
+    return f"{project.base}/api/v4/projects/{quote(project.path, safe='')}"
+
+
+async def project_is_public(client: httpx.AsyncClient, project: GitLabProject) -> bool:
+    """Открытый проект виден без токена. Неверный токен сюда не отправляется."""
+    try:
+        response = await client.get(_project_endpoint(project), timeout=GITLAB_TIMEOUT)
+    except (httpx.TimeoutException, httpx.NetworkError) as error:
+        raise GitLabImportError("GitLab недоступен") from error
+    if response.status_code != status.HTTP_200_OK:
+        return False
+    try:
+        payload = response.json()
+    except ValueError:
+        return False
+    return isinstance(payload, dict) and payload.get("visibility") == "public"
+
+
 def _response_error(response: httpx.Response, *, has_token: bool) -> str | None:
     if response.status_code in {status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN}:
         if has_token:
@@ -184,6 +203,9 @@ async def import_issues(
             project = parse_project_url(url)
         except ValueError as error:
             raise GitLabImportError(str(error)) from error
+        # Открытый проект импортируется без токена: чужой или пустой токен не мешает.
+        if await project_is_public(client, project):
+            token = ""
         raw_issues = await load_issues(client, project, token)
         todos = [issue_to_todo(issue, user.id) for issue in raw_issues]
     except GitLabImportError as error:
