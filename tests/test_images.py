@@ -218,6 +218,115 @@ async def test_todo_page_for_anonymous_has_no_upload_form(client, todo_factory, 
     assert 'type="file"' not in html
 
 
+SAME_IMAGE = "Такая же картинка есть в других задачах"
+
+
+async def share_image(db_session, name, *todos):
+    for todo in todos:
+        todo.image = name
+    await db_session.commit()
+
+
+async def test_todo_page_lists_other_todos_with_same_uploaded_image(
+    auth_client, todo_factory, data_dir
+):
+    first = await todo_factory(title="Купить хлеб")
+    second = await todo_factory(title="Сходить в банк")
+    other = await todo_factory(title="Другая картинка")
+    content = make_png(color=(10, 20, 30))
+    await upload(auth_client, first.id, content)
+    await upload(auth_client, second.id, content)
+    await upload(auth_client, other.id, make_png(color=(200, 100, 0)))
+
+    html = (await auth_client.get(f"/todos/{second.id}")).text
+
+    assert f"{SAME_IMAGE} (1):" in html
+    assert f'<a href="/todos/{first.id}">#{first.id}</a> Купить хлеб' in html
+    assert f'<a href="/todos/{second.id}">' not in html
+    assert f'<a href="/todos/{other.id}">' not in html
+
+
+async def test_same_image_block_is_visible_to_guest(client, db_session, todo_factory, data_dir):
+    first = await todo_factory(title="Первая")
+    second = await todo_factory(title="Вторая")
+    await share_image(db_session, png_name(make_png()), first, second)
+
+    html = (await client.get(f"/todos/{first.id}")).text
+
+    assert f'<a href="/todos/{second.id}">#{second.id}</a> Вторая' in html
+
+
+@pytest.mark.parametrize("shared", [False, True])
+async def test_no_same_image_block_without_image_or_for_unique_image(
+    client, db_session, todo_factory, data_dir, shared
+):
+    todo = await todo_factory(title="Одна")
+    if shared:
+        await share_image(db_session, png_name(make_png()), todo)
+
+    html = (await client.get(f"/todos/{todo.id}")).text
+
+    assert SAME_IMAGE not in html
+
+
+async def test_same_image_block_shows_first_20_and_counts_the_rest(
+    client, db_session, todo_factory, data_dir
+):
+    todos = [await todo_factory(title=f"Задача {number}") for number in range(23)]
+    await share_image(db_session, png_name(make_png()), *todos)
+
+    html = (await client.get(f"/todos/{todos[0].id}")).text
+
+    assert f"{SAME_IMAGE} (22):" in html
+    assert html.count('<a href="/todos/') == 20
+    assert f'<a href="/todos/{todos[1].id}">' in html
+    assert f'<a href="/todos/{todos[20].id}">' in html
+    assert f'<a href="/todos/{todos[21].id}">' not in html
+    assert "…и ещё 2" in html
+
+
+async def test_same_image_titles_are_escaped_and_truncated(
+    client, db_session, todo_factory, data_dir
+):
+    current = await todo_factory(title="Текущая")
+    script = await todo_factory(title="<script>alert(1)</script>")
+    long = await todo_factory(title="я" * 200)
+    await share_image(db_session, png_name(make_png()), current, script, long)
+
+    html = (await client.get(f"/todos/{current.id}")).text
+
+    assert "<script>alert(1)</script>" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "я" * 200 not in html
+    assert "я" * 77 + "..." in html
+
+
+async def test_same_image_block_gives_way_to_upload_notice(
+    client, db_session, todo_factory, data_dir
+):
+    first = await todo_factory(title="Первая")
+    second = await todo_factory(title="Вторая")
+    await share_image(db_session, png_name(make_png()), first, second)
+
+    html = (await client.get(f"/todos/{first.id}?dup={second.id}")).text
+
+    assert "Такая картинка уже есть в задачах" in html
+    assert SAME_IMAGE not in html
+
+
+async def test_viewing_todo_page_does_not_change_image(client, db_session, todo_factory, data_dir):
+    first = await todo_factory(title="Первая")
+    second = await todo_factory(title="Вторая")
+    name = png_name(make_png())
+    await share_image(db_session, name, first, second)
+
+    await client.get(f"/todos/{first.id}")
+
+    await db_session.refresh(first)
+    await db_session.refresh(second)
+    assert (first.image, second.image) == (name, name)
+
+
 def test_uploaded_images_lists_newest_first_and_skips_foreign_files(data_dir):
     older = "a" * 64 + ".png"
     newer = "b" * 64 + ".jpg"

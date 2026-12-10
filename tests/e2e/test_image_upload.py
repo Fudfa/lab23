@@ -1,4 +1,4 @@
-"""Сценарий E5 (D3): загрузка картинки и уведомление о дубликате с кликабельным ID."""
+"""Сценарий E5 (D3): загрузка картинки, уведомление о дубликате и список задач с такой же картинкой."""
 
 import re
 import secrets
@@ -71,7 +71,7 @@ def test_upload_and_duplicate_notice(page, base_url):
     expect(page.get_by_role("img", name=f"Картинка задачи „{first_title}“")).to_be_visible()
 
     second_title = f"E5 вторая {run}"
-    open_new_todo(page, base_url, second_title)
+    second_id = open_new_todo(page, base_url, second_title)
     upload(page, picture)
     expect(page.get_by_role("img", name=f"Картинка задачи „{second_title}“")).to_be_visible()
     notice = page.get_by_role("status").filter(has_text="Такая картинка уже есть в задачах")
@@ -80,4 +80,11 @@ def test_upload_and_duplicate_notice(page, base_url):
     notice.get_by_role("link", name=f"#{first_id}").click()
     expect(page).to_have_url(re.compile(rf"/todos/{first_id}$"))
     expect(page.get_by_role("img", name=f"Картинка задачи „{first_title}“")).to_be_visible()
+
+    # Без параметра dup в адресе информация о дубликате не пропадает: она читается из БД.
+    page.goto(f"{base_url}/todos/{second_id}")
+    same = page.get_by_role("status").filter(has_text="Такая же картинка есть в других задачах")
+    expect(same).to_be_visible()
+    same.get_by_role("link", name=f"#{first_id}").click()
+    expect(page).to_have_url(re.compile(rf"/todos/{first_id}$"))
     assert not errors, errors

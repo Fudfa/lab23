@@ -6,6 +6,15 @@
     <p class="notice notice--info" role="status">Такая картинка уже есть в задачах:
       {% for id in dups %}<a href="/todos/{{ id }}">#{{ id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
     </p>
+  {% elif same_image %}
+    <div class="notice notice--info" role="status">Такая же картинка есть в других задачах ({{ same_image_total }}):
+      <ul>
+        {% for other in same_image %}
+          <li><a href="/todos/{{ other.id }}">#{{ other.id }}</a> {{ other.title | truncate(80, true) }}</li>
+        {% endfor %}
+        {% if same_image_total > same_image | length %}<li>…и ещё {{ same_image_total - same_image | length }}</li>{% endif %}
+      </ul>
+    </div>
   {% endif %}
   {% if todo.image %}
     <img class="todo-image" src="/uploads/{{ todo.image }}" alt="Картинка задачи „{{ todo.title }}“">

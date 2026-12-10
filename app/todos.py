@@ -1,10 +1,11 @@
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, time
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Form, HTTPException, Path, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BeforeValidator, Field
-from sqlalchemy import delete, false, func, select
+from sqlalchemy import Row, delete, false, func, select
 from sqlalchemy.orm import selectinload
 
 from app.auth import CurrentUser
@@ -15,6 +16,7 @@ from app.web import safe_next, templates, url_with
 router = APIRouter()
 TodoId = Annotated[int, Path(ge=1, le=2147483647)]
 BulkId = Annotated[int, Field(ge=1, le=2147483647)]
+SAME_IMAGE_LIMIT = 20
 
 
 def blank_date(value: object) -> object:
@@ -44,6 +46,20 @@ async def find_todo(session: SessionDep, todo_id: int, *, lock: bool = False) ->
     if todo is None:
         raise HTTPException(404, "Задача не найдена")
     return todo
+
+
+async def same_image_todos(session: SessionDep, todo: Todo) -> tuple[Sequence[Row[Any]], int]:
+    """Другие задачи с такой же картинкой (id, title) и их общее число; для страницы задачи."""
+    if not todo.image:
+        return [], 0
+    query = (
+        select(Todo.id, Todo.title, func.count().over().label("total"))
+        .where(Todo.image == todo.image, Todo.id != todo.id)
+        .order_by(Todo.id)
+        .limit(SAME_IMAGE_LIMIT)
+    )
+    rows = (await session.execute(query)).all()
+    return rows, rows[0].total if rows else 0
 
 
 @router.get("/list")
@@ -112,8 +128,17 @@ async def edit_todo(
     todo = await find_todo(session, todo_id)
     # refresh грузит связь всегда, а options у get() не срабатывают для объекта из identity map
     await session.refresh(todo, ["author"])
+    same_image, same_image_total = await same_image_todos(session, todo)
     return templates.TemplateResponse(
-        request, "todos/edit.html", {"todo": todo, "tags": Tag, "next_url": safe_next(next_url)}
+        request,
+        "todos/edit.html",
+        {
+            "todo": todo,
+            "tags": Tag,
+            "next_url": safe_next(next_url),
+            "same_image": same_image,
+            "same_image_total": same_image_total,
+        },
     )
 
 
