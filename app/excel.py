@@ -32,6 +32,9 @@ EXCEL_COLUMNS = (
     "created_at",
     "closed_at",
 )
+EXCEL_DATETIME_FORMAT = "yyyy-mm-dd hh:mm:ss"
+# Ширина в символах: заголовок, текст и даты целиком (F — created_at, G — closed_at).
+EXCEL_WIDTHS = {"B": 40, "C": 40, "D": 11, "E": 10, "F": 21, "G": 21}
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 MAX_XLSX_SIZE = 5 * 1024 * 1024
 MAX_IMPORT_ROWS = 10_000
@@ -89,7 +92,12 @@ def _build_export(todos: list[Todo]) -> bytes:
     ]
     frame = pd.DataFrame(rows, columns=EXCEL_COLUMNS)
     output = BytesIO()
-    frame.to_excel(output, index=False, engine="openpyxl")
+    with pd.ExcelWriter(output, engine="openpyxl", datetime_format=EXCEL_DATETIME_FORMAT) as writer:
+        frame.to_excel(writer, index=False)
+        sheet = writer.sheets["Sheet1"]
+        # Без ширины Excel показывает в узкой колонке даты «####».
+        for letter, width in EXCEL_WIDTHS.items():
+            sheet.column_dimensions[letter].width = width
     return output.getvalue()
 
 
