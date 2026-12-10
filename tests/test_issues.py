@@ -206,6 +206,43 @@ async def test_invalid_issue_rejects_whole_import(app, auth_client, db_session, 
     assert await count_todos(db_session) == 0
 
 
+async def test_public_project_imports_without_token(app, auth_client, db_session):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json=[gitlab_issue()])
+
+    client = mock_client(app, handler)
+    try:
+        response = await post_import(auth_client, token="")
+    finally:
+        await client.aclose()
+
+    assert response.status_code == 200
+    assert "Импортировано 1 задач" in response.text
+    assert await count_todos(db_session) == 1
+    assert "PRIVATE-TOKEN" not in requests[0].headers
+
+
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [(401, "Проект закрыт: укажите токен"), (403, "Проект закрыт: укажите токен")],
+)
+async def test_private_project_without_token_adds_nothing(
+    app, auth_client, db_session, code, message
+):
+    client = mock_client(app, lambda _request: httpx.Response(code))
+    try:
+        response = await post_import(auth_client, token="")
+    finally:
+        await client.aclose()
+
+    assert response.status_code == 422
+    assert message in response.text
+    assert await count_todos(db_session) == 0
+
+
 async def test_import_issues_page_and_auth(client):
     page = await client.get("/import_issues")
     anonymous = await client.post(
@@ -216,6 +253,9 @@ async def test_import_issues_page_and_auth(client):
     assert page.status_code == 200
     assert 'type="password"' in page.text
     assert 'autocomplete="off"' in page.text
+    assert "Для открытого проекта не нужен" in page.text
+    assert 'name="token"' in page.text
+    assert "required" not in page.text.split('name="token"', 1)[1].split(">", 1)[0]
     assert "data-confirm=" in page.text
     assert anonymous.status_code == 401
 

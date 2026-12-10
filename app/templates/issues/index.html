@@ -17,7 +17,8 @@
       <div class="field">
         <label for="gitlab-token">Токен GitLab</label>
         <input id="gitlab-token" class="input" type="password" name="token"
-               autocomplete="off" required>
+               autocomplete="off">
+        <p class="field__hint">Для открытого проекта не нужен. Для закрытого — токен с доступом read_api.</p>
       </div>
       <button class="btn btn--primary" type="submit">Импортировать</button>
     </form>
