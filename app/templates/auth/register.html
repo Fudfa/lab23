@@ -15,9 +15,9 @@
     <div class="field">
       <label for="username">Имя пользователя</label>
       <input class="input" id="username" name="username" value="{{ username }}" autocomplete="username"
-        required minlength="3" maxlength="32" pattern="[a-z0-9_]{3,32}"
+        required minlength="3" maxlength="32" pattern="[a-z0-9_]{3,32}" title="Без пробелов: строчные латинские буквы, цифры и _"
         aria-describedby="username-hint{% if errors %} register-errors{% endif %}">
-      <p id="username-hint">Строчные латинские буквы, цифры и _, от 3 до 32 символов</p>
+      <p id="username-hint">Без пробелов: строчные латинские буквы, цифры и _, от 3 до 32 символов</p>
     </div>
     <div class="field">
       <label for="password">Пароль</label>

@@ -168,7 +168,7 @@ async def register(
 ) -> Response:
     errors = []
     if not USERNAME_RE.fullmatch(username):
-        errors.append("Имя — от 3 до 32 символов: строчные латинские буквы, цифры и _")
+        errors.append("Имя — от 3 до 32 символов без пробелов: строчные латинские буквы, цифры и _")
     if len(password) < PASSWORD_MIN:
         errors.append(f"Пароль — не короче {PASSWORD_MIN} символов")
     if password != password2:

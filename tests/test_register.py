@@ -59,11 +59,14 @@ async def test_register_accepts_boundary_names(client, username):
     assert (await register(client, {"username": username})).status_code == 303
 
 
-@pytest.mark.parametrize("username", ["ab", "a" * 33, "Abc", "a-b", "имя", "abc\n", ""])
+@pytest.mark.parametrize(
+    "username", ["ab", "a" * 33, "Abc", "a-b", "имя", "abc\n", "", "new user", " user_1", "user_1 "]
+)
 async def test_register_rejects_bad_names(client, db_session, username):
     response = await register(client, {"username": username})
     assert response.status_code == 422
     assert "от 3 до 32 символов" in response.text
+    assert "без пробелов" in response.text
     assert await count_users(db_session) == 0
 
 
