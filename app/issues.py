@@ -109,9 +109,30 @@ def issue_to_todo(issue: object, author_id: int) -> Todo:
     )
 
 
-def _response_error(response: httpx.Response) -> str | None:
+def _project_endpoint(project: GitLabProject) -> str:
+    return f"{project.base}/api/v4/projects/{quote(project.path, safe='')}"
+
+
+async def project_is_public(client: httpx.AsyncClient, project: GitLabProject) -> bool:
+    """Открытый проект виден без токена. Неверный токен сюда не отправляется."""
+    try:
+        response = await client.get(_project_endpoint(project), timeout=GITLAB_TIMEOUT)
+    except (httpx.TimeoutException, httpx.NetworkError) as error:
+        raise GitLabImportError("GitLab недоступен") from error
+    if response.status_code != status.HTTP_200_OK:
+        return False
+    try:
+        payload = response.json()
+    except ValueError:
+        return False
+    return isinstance(payload, dict) and payload.get("visibility") == "public"
+
+
+def _response_error(response: httpx.Response, *, has_token: bool) -> str | None:
     if response.status_code in {status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN}:
-        return "Нет доступа: проверьте токен"
+        if has_token:
+            return "Нет доступа: проверьте токен"
+        return "Проект закрыт: укажите токен"
     if response.status_code == status.HTTP_404_NOT_FOUND:
         return "Проект не найден"
     if response.is_error:
@@ -123,6 +144,7 @@ async def load_issues(
     client: httpx.AsyncClient, project: GitLabProject, token: str
 ) -> list[object]:
     endpoint = f"{project.base}/api/v4/projects/{quote(project.path, safe='')}/issues"
+    headers = {"PRIVATE-TOKEN": token} if token else {}
     result: list[object] = []
     page = 1
     visited: set[int] = set()
@@ -139,12 +161,12 @@ async def load_issues(
                     "order_by": "created_at",
                     "sort": "asc",
                 },
-                headers={"PRIVATE-TOKEN": token},
+                headers=headers,
                 timeout=GITLAB_TIMEOUT,
             )
         except (httpx.TimeoutException, httpx.NetworkError) as error:
             raise GitLabImportError("GitLab недоступен") from error
-        if message := _response_error(response):
+        if message := _response_error(response, has_token=bool(token)):
             raise GitLabImportError(message)
         try:
             payload = response.json()
@@ -177,12 +199,13 @@ async def import_issues(
     token: Annotated[str, Form()] = "",
 ) -> HTMLResponse:
     try:
-        if not token:
-            raise GitLabImportError("Укажите токен GitLab")
         try:
             project = parse_project_url(url)
         except ValueError as error:
             raise GitLabImportError(str(error)) from error
+        # Открытый проект импортируется без токена: чужой или пустой токен не мешает.
+        if await project_is_public(client, project):
+            token = ""
         raw_issues = await load_issues(client, project, token)
         todos = [issue_to_todo(issue, user.id) for issue in raw_issues]
     except GitLabImportError as error:
