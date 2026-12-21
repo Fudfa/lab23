@@ -104,7 +104,14 @@ document.addEventListener("submit", async (event) => {
 });
 
 // Кнопка бота «Новая задача» открывает /list#title: сразу в поле заголовка.
-if (window.location.hash === "#title") document.getElementById("title")?.focus();
+// У гостя формы нет — сначала вход, затем сервер вернёт на /list#title (спека 039).
+if (window.location.hash === "#title") {
+  const title = document.getElementById("title");
+  if (title) title.focus();
+  else if (window.location.pathname === "/list") {
+    window.location.replace("/login?next=" + encodeURIComponent("/list#title"));
+  }
+}
 
 // Возможности новых клиентов Telegram включаются по версии, старые их пропускают.
 if (inTelegram) {

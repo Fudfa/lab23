@@ -150,6 +150,22 @@ def test_new_task_link_focuses_title(page, base_url, errors):
     assert errors == []
 
 
+def test_new_task_link_sends_guest_to_login_and_back(page, base_url, errors):
+    from playwright.sync_api import expect
+
+    telegram(page)
+    page.goto(f"{base_url}/list#title")
+
+    expect(page).to_have_url(f"{base_url}/login?next=%2Flist%23title")
+    page.get_by_label("Имя пользователя").fill("user")
+    page.get_by_label("Пароль").fill("user")
+    page.get_by_role("button", name="Войти").click()
+
+    expect(page).to_have_url(f"{base_url}/list#title")
+    expect(page.get_by_label("Заголовок")).to_be_focused()
+    assert errors == []
+
+
 def test_profile_card_shows_user(page, base_url, errors):
     from playwright.sync_api import expect
 

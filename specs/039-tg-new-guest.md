@@ -17,7 +17,7 @@
 ## Интерфейс
 
 - Изменяется `app/static/js/app.js` (блок «Новая задача»).
-- Новый e2e в `tests/e2e/test_tg_miniapp.py`; тест `safe_next` для `/list#title` в `tests/test_web.py`.
+- Новый e2e в `tests/e2e/test_tg_miniapp.py`; тесты `safe_next` и входа с `next=/list#title` в `tests/test_web.py` и `tests/test_auth.py`.
 
 ## Ошибки
 
@@ -29,7 +29,8 @@
 
 ## Проверка
 
-- `tests/test_web.py`: `safe_next("/list#title") == "/list#title"`; `POST /login` с `next=/list#title` — 303 и `Location: /list#title`.
+- `tests/test_web.py`: `safe_next("/list#title") == "/list#title"`.
+- `tests/test_auth.py`: `POST /login` с `next=/list#title` — 303 и `Location: /list#title`.
 - `tests/e2e/test_tg_miniapp.py`: гость в подставном Telegram открывает `/list#title` → страница входа с `next=/list#title` → вход под `user` → адрес `/list#title`, фокус в «Заголовке», консоль без ошибок.
 
 ## Не входит

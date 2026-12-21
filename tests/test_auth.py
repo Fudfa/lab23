@@ -39,6 +39,13 @@ async def login(client, **form):
     return await client.post("/login", data={**TESTER, **form})
 
 
+async def test_login_keeps_anchor_of_new_task_button(client, user):
+    """Спека 039: гость из Telegram возвращается в форму новой задачи."""
+    response = await login(client, next="/list#title")
+    assert response.status_code == 303
+    assert response.headers["location"] == "/list#title"
+
+
 async def test_login_page_is_public(client):
     response = await client.get("/login", params={"next": "/generator"})
     assert response.status_code == 200
