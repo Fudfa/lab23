@@ -19,6 +19,7 @@
 8. [Сквозные контракты](#8-сквозные-контракты)
 9. [Бэклог задач](#9-бэклог-задач)
 10. [Трассировка ТЗ](#10-трассировка-тз)
+    - [Коммиты по участникам](#коммиты-по-участникам)
 11. [Порядок работ](#11-порядок-работ)
 12. [Тестирование](#12-тестирование)
 13. [Инфраструктура и обвязка](#13-инфраструктура-и-обвязка)
@@ -1070,6 +1071,147 @@ pyproject.toml, uv.lock, alembic.ini                                   A1
 ## 10. Трассировка ТЗ
 
 Все пункты LR2.md и LR3.md. В колонку «PR» исполнитель после merge ставит ссылку на свой PR.
+
+### Коммиты по участникам
+
+Найдите первые семь символов хеша в этом разделе. Ссылка по хешу открывает коммит на GitHub, а ID задачи ведёт к её спеке. Владельцы задач указаны в [§3.1](#31-участники-и-потоки). В таблицах автор указан по Git, поэтому один участник может встречаться с задачами другого потока. Для слияний записано, какие изменения вошли через этот коммит.
+
+Охват — история проекта до `7510138` включительно, 85 коммитов.
+
+#### Плечов Егор · A1–A5
+
+Имена автора в Git — `fi23`, `Fudfa`.
+
+| Коммит | Задачи | Что сделано |
+|---|---|---|
+| [`2197c3b`](https://github.com/Fudfa/lab23/commit/2197c3bdf77d7fdc5e0846bdd4a60e44bad77169) | — | Добавить исходное ТЗ, общую спецификацию и правила проекта |
+| [`6c4a08a`](https://github.com/Fudfa/lab23/commit/6c4a08ab6cb5138023b3237ef86f9d074645322f) | [A1], [A2], [A3], [A4] | Написать спеки задач A1–A4 |
+| [`4aee5a7`](https://github.com/Fudfa/lab23/commit/4aee5a7581de0d85611a6575c0451fae429b58d1) | [A1] | Добавить каркас FastAPI, схему БД, миграции и Docker |
+| [`c0e1e81`](https://github.com/Fudfa/lab23/commit/c0e1e813df0a420360c608cdbd5abcd318870b74) | [A2] | Добавить вход по JWT в cookie и защитить изменяющие ручки |
+| [`0eb445b`](https://github.com/Fudfa/lab23/commit/0eb445b3bf1519c58fc7912e0b27d42619a8f1ec) | [A3] | Добавить регистрацию с автоматическим входом |
+| [`7aa7921`](https://github.com/Fudfa/lab23/commit/7aa7921c5e79d2ff129e31e416b7bb96c624f393) | [A4] | Добавить генератор задач, CLI, ручку и страницу |
+| [`d3f5fc8`](https://github.com/Fudfa/lab23/commit/d3f5fc8edeb225191137c47ee2fd0a248c806aac) | [A3] | Уточнить комментарий об одновременной регистрации |
+| [`2d06968`](https://github.com/Fudfa/lab23/commit/2d06968a32f86e4ad720b55de0056c1ddbbdd771) | [A5] | Написать спеку выпуска и инструкцию по запуску |
+| [`c6a6471`](https://github.com/Fudfa/lab23/commit/c6a647196c2c9dd033175ef670e255bce30e3e6f) | [D1] | Влить ветку тестового стенда |
+| [`fe2175b`](https://github.com/Fudfa/lab23/commit/fe2175b4006219fed9cbc51726ee2918eb632cbe) | [D1], [B1] | Согласовать тестовый стенд с настройками Ruff |
+| [`c4de77c`](https://github.com/Fudfa/lab23/commit/c4de77cfb189291fd2ad92b695b0b194f3182232) | [D1], [A2] | Перевести тесты на общие фикстуры и вход по cookie |
+| [`150f0eb`](https://github.com/Fudfa/lab23/commit/150f0eb3f46ca80fc2e5e725475970a2c1bec385) | [A3], [A4] | Показать автора и источник задачи в списке и на странице задачи |
+| [`b7c9cf3`](https://github.com/Fudfa/lab23/commit/b7c9cf3f439fc7f10755addffcca46e48b4cdd21) | [A2], [C1] | Проверить, что ручки CRUD требуют входа |
+| [`982405d`](https://github.com/Fudfa/lab23/commit/982405d0e294074377c7deddb30578ee2f584c6a) | [A2] | Добавить сценарий E7 для входа, выхода и истечения сессии |
+| [`b50ba90`](https://github.com/Fudfa/lab23/commit/b50ba90e088db6d55cfea2696740342f300016f3) | [A5], [C2], [D1] | Обновить статус проекта и указать D1 на главной |
+| [`b4c0469`](https://github.com/Fudfa/lab23/commit/b4c0469db05ce0728a5aa2e664d3640012cd2e3e) | [D4] | Слить Telegram-бота и mini app (PR #9) |
+| [`267e441`](https://github.com/Fudfa/lab23/commit/267e441ee10417c7514f24edc175799022194a3f) | [A1], [A2], [A3], [A4], [A5], [B1], [B2], [B3], [B4], [C1], [C2], [C3], [C4], [C5], [C6], [D1] | Слить ветку A с уже включёнными потоками B, C и стендом D1 (PR #5) |
+| [`d6ba77a`](https://github.com/Fudfa/lab23/commit/d6ba77a44879f93c72a0616facbf9db59b8c3385) | [D2], [D4] | Слить общий интерфейс из ветки с уже влитым Telegram (PR #7) |
+| [`6dcbd99`](https://github.com/Fudfa/lab23/commit/6dcbd995b487b074ad9a01669deffe25ac3ec098) | [D1] | Слить исправление пути к данным coverage (PR #10) |
+
+#### Арзамасцев Владимир · B1–B4
+
+Имена автора в Git — `turbofen156`.
+
+| Коммит | Задачи | Что сделано |
+|---|---|---|
+| [`78cf7f2`](https://github.com/Fudfa/lab23/commit/78cf7f26c0e53563ea1d6307b206da48fc92730e) | [B1], [B2], [B3], [B4] | Написать спеки задач B1–B4 |
+| [`b842920`](https://github.com/Fudfa/lab23/commit/b84292026d9cf5a5c23f8679549c0cb976540dbe) | [B1], [B2], [B3], [B4] | Настроить Ruff, pre-commit, CI и зависимости для Excel и GitLab |
+| [`4a17edb`](https://github.com/Fudfa/lab23/commit/4a17edb4d105dbfe018d6d154fee01ea216adb9a) | [B2], [B3] | Реализовать экспорт и импорт Excel и журнал импорта |
+| [`1852cc8`](https://github.com/Fudfa/lab23/commit/1852cc81b06b6dbb256528afa37293e7a157e523) | [B4] | Реализовать импорт issues из GitLab |
+| [`0847d0a`](https://github.com/Fudfa/lab23/commit/0847d0a43161f9fcdd61a7942ebb68789a18b56a) | [B3], [B4], [D1] | Подключить проверки импорта Excel и GitLab к общему стенду |
+
+#### Ионов Владислав · C1–C6
+
+Имена автора в Git — `riri4ek053`.
+
+| Коммит | Задачи | Что сделано |
+|---|---|---|
+| [`79353a0`](https://github.com/Fudfa/lab23/commit/79353a0dd300d277ae73638d548afb61356f0af0) | [C1] | Написать спеку CRUD и списка задач |
+| [`d9aed57`](https://github.com/Fudfa/lab23/commit/d9aed57574df371a5c0a80e530c43b51d1d39551) | [C1] | Реализовать список, создание, правку и удаление задач |
+| [`28b8a3e`](https://github.com/Fudfa/lab23/commit/28b8a3e4147628267a3cccb140efd96f91a58772) | [C2], [C3], [C4], [C5], [C6] | Написать спеки задач C2–C6 |
+| [`c946905`](https://github.com/Fudfa/lab23/commit/c94690547b998c8e60af2ff6c79afaf2af3ad05a) | [C2] | Добавить главную страницу команды |
+| [`82c98f0`](https://github.com/Fudfa/lab23/commit/82c98f0b5f7970979cacb8110223d4b6d084bccc) | [C3] | Сохранять страницу и размер списка в URL |
+| [`3fedd9d`](https://github.com/Fudfa/lab23/commit/3fedd9d8a2db28d0bce780cd6cd099a0bc39f2bb) | [C4] | Добавить фильтры по тегам и датам |
+| [`4d379cd`](https://github.com/Fudfa/lab23/commit/4d379cd6d20907c49fbcca7f6a5e8eceae143eda) | [C5] | Добавить массовое удаление и даты задач |
+| [`fe5b908`](https://github.com/Fudfa/lab23/commit/fe5b908094c865e6f5788a5ce174920a405633a9) | [C6] | Добавить визуализацию задач по тегам |
+| [`2979bb9`](https://github.com/Fudfa/lab23/commit/2979bb97e33b527b100a05914a904ab0082323df) | [C1], [C2], [C3], [C4], [C6] | Проверить CRUD, главную, пагинацию, фильтры и визуализацию в браузере |
+| [`20460d1`](https://github.com/Fudfa/lab23/commit/20460d15daaaa93a439de243d808099898415f94) | [C6] | Упростить сбор счётчиков для визуализации |
+| [`c07986a`](https://github.com/Fudfa/lab23/commit/c07986a3af50defd308e42b909da4a61af5c0514) | [C1], [C2], [C3], [C4], [C5], [C6], [D1] | Перевести тесты CRUD, команды, состояния списка, фильтров, удаления и визуализации на общий стенд |
+
+#### Емельянов Артем · D1–D4
+
+Имена автора в Git — `temychem`.
+
+| Коммит | Задачи | Что сделано |
+|---|---|---|
+| [`91315a9`](https://github.com/Fudfa/lab23/commit/91315a995be3059c0197b8d55468ee334be7f050) | [D1] | Написать спеку тестового стенда |
+| [`9554175`](https://github.com/Fudfa/lab23/commit/9554175d4e5c91d7e2669ac74752ca498e407b26) | [D1] | Подключить pytest-randomly и настроить pytest |
+| [`ae32482`](https://github.com/Fudfa/lab23/commit/ae32482bcdeb997a38fe76c499163aba114047b1) | [D1] | Добавить общие фикстуры и тесты изоляции |
+| [`f7d32ec`](https://github.com/Fudfa/lab23/commit/f7d32ec7bff81297ecf5b7bc7e186ad27d1fbdfa) | [D1] | Добавить e2e-стенд в Compose и дымовой сценарий |
+| [`95fd0b9`](https://github.com/Fudfa/lab23/commit/95fd0b9de845b9028be0fa0da9932f3618748099) | [D1], [A1] | Исправить завершение миграций и имя ограничения CHECK |
+| [`5d92f9b`](https://github.com/Fudfa/lab23/commit/5d92f9b1dc107bc17fef0c03e81edf6c769139b7) | [D2] | Написать спеку общего интерфейса |
+| [`ae3134e`](https://github.com/Fudfa/lab23/commit/ae3134ebb48e51023e552d8f8d1dd1f258e14d96) | [D2] | Добавить стили и компоненты дизайн-системы |
+| [`b326088`](https://github.com/Fudfa/lab23/commit/b326088e5969afaf2a3d925476be84a9410ae678) | [D2] | Добавить общий шаблон с шапкой, подвалом и `app.js` |
+| [`0387679`](https://github.com/Fudfa/lab23/commit/03876795caa4a7f55ee060da100845c4b47ebaa2) | [D2] | Настроить общую страницу ошибок и JSON-ответы |
+| [`7a7b717`](https://github.com/Fudfa/lab23/commit/7a7b71726ba61094e0e8ee1a59bd170034caa074) | [D2] | Проверить общий шаблон, ошибки и подвал в сценарии E6 |
+| [`2d38cb9`](https://github.com/Fudfa/lab23/commit/2d38cb93d674553f3aa2dcd5e9499259e5d1cd1c) | [D2], [C2] | Указать D2 на главной |
+| [`3f9c629`](https://github.com/Fudfa/lab23/commit/3f9c62977fd139cd7ce1b730fc7798e844dd22e2) | [D3] | Написать спеку картинок |
+| [`7fcbb11`](https://github.com/Fudfa/lab23/commit/7fcbb11f70be5e89936a9d7da8419ceb05c980bf) | [D3] | Подключить Pillow для проверки картинок |
+| [`2710ab7`](https://github.com/Fudfa/lab23/commit/2710ab7c745ef9a2b376ddc0e6939e79529c1447) | [D3] | Реализовать загрузку, поиск дубликатов и выбор картинки |
+| [`0222faa`](https://github.com/Fudfa/lab23/commit/0222faa807b569e6eb4ece861f679db77224fe8b) | [D3] | Добавить тесты картинок и сценарий E5 |
+| [`f9b639d`](https://github.com/Fudfa/lab23/commit/f9b639d8a6a6b692a39bd09a89356f9687db7b60) | [D3], [C2] | Указать D3 на главной |
+| [`5c090ce`](https://github.com/Fudfa/lab23/commit/5c090ce6adc612256388b29a8fe91c63000f8c61) | [D3] | Переименовать сценарий E5 для корректного сбора тестов |
+| [`e154217`](https://github.com/Fudfa/lab23/commit/e154217e43cb540b7db155ebc3ddc2a090b58489) | [D2] | Привести стили списка, форм и таблиц в соответствие с разметкой |
+| [`8a7272f`](https://github.com/Fudfa/lab23/commit/8a7272fa87ea57eb9c929e15ab989534d47d4e4d) | [D1], [D2] | Переименовать спеки тестового стенда и общего интерфейса |
+| [`f1e904c`](https://github.com/Fudfa/lab23/commit/f1e904cd033d60f2b73548868862ee2f38c9d2de) | [D3] | Переименовать спеку картинок |
+| [`5696955`](https://github.com/Fudfa/lab23/commit/5696955225eca6a33ad13f6cab1eb69da8170a8f) | [D4] | Написать спеку Telegram |
+| [`89e3ed1`](https://github.com/Fudfa/lab23/commit/89e3ed19a958677c488861bcc94cc8fd8de66af0) | [D4] | Подключить aiogram для бота |
+| [`a75f3cc`](https://github.com/Fudfa/lab23/commit/a75f3cce6e1bbdf63b9043726b22bf8a9d0e0317) | [D4] | Добавить бота с кнопкой mini app и сервисы `bot` и `ngrok` |
+| [`ab79670`](https://github.com/Fudfa/lab23/commit/ab79670c3d4c9df00751080b8fa8de20b9866562) | [D4] | Добавить страницу `/tg` с данными пользователя Telegram |
+| [`5cf68d7`](https://github.com/Fudfa/lab23/commit/5cf68d763188fe4006ba7a094d93ee8b2104a91f) | [D4] | Проверить страницу `/tg` и функции бота |
+| [`04db088`](https://github.com/Fudfa/lab23/commit/04db0882a3c2c3c4c7a7b9721ddbe70f2c8884f2) | [D4], [C2] | Описать Telegram в README и указать D4 на главной |
+| [`79a7876`](https://github.com/Fudfa/lab23/commit/79a78768eb113aab31616a0189b6f10af719f376) | [D4] | Переименовать спеку Telegram |
+| [`c3d028e`](https://github.com/Fudfa/lab23/commit/c3d028eb23a16d5aa112900fd6507e45dbc325d6) | [D1] | Перенести данные coverage в доступный для записи каталог |
+| [`fbda4f8`](https://github.com/Fudfa/lab23/commit/fbda4f809c6d18a2583d94948c0aa759ec4d2ce4) | [D1], [D2], [D4] | Влить общий интерфейс, Telegram и исправление coverage |
+| [`629b020`](https://github.com/Fudfa/lab23/commit/629b020be35fb3e74fb5c2a29ebe0c8ae46049fe) | [B3], [B4], [C1], [C2], [C3], [C4], [C5], [C6], [D1] | Влить интеграцию тестов потоков B и C со стендом D1 |
+| [`5486be3`](https://github.com/Fudfa/lab23/commit/5486be38d51b16612964b15ef8127c02981f7ff9) | [D3] | Влить ветку с картинками (PR #8) |
+| [`2d8fc55`](https://github.com/Fudfa/lab23/commit/2d8fc55d049f29dae4811123982e07d82544f66e) | [B1] | Убрать из CI локальную проверку, запрещающую коммиты в `main` |
+| [`2cbe503`](https://github.com/Fudfa/lab23/commit/2cbe503c1751ac727f527c57f9cd4d02958fdd33) | [B3], [D2] | Проверять ID записей журнала и показывать общую страницу 404 |
+| [`d383ad1`](https://github.com/Fudfa/lab23/commit/d383ad10e0b9956019946eb16c7728ce603d3094) | [B3], [D1] | Изолировать e2e-сценарий импорта Excel от данных стенда |
+| [`9315b64`](https://github.com/Fudfa/lab23/commit/9315b647198b87aa2dfdc9abefbd210a10f8aed2) | [D2], [C1], [C3], [C5] | Перевести действия списка и страницы задачи на общий `app.js` |
+| [`363a60a`](https://github.com/Fudfa/lab23/commit/363a60a5f49cc4fda1e0551154885a8d9e0b1e9b) | [A4], [B3] | Исправить заголовок генератора и формат времени в журнале импорта |
+| [`dc386f0`](https://github.com/Fudfa/lab23/commit/dc386f0f5792ff4cf5ca39318ce80eb605db6d22) | [D2], [B4] | Убрать значения переменных из лога ошибки 500 и проверить это на импорте GitLab |
+| [`bea1166`](https://github.com/Fudfa/lab23/commit/bea1166fdc2093720bf53011434d252ad80fc0f3) | [D1], [A2], [C1] | Дополнить сценарий E1 входом, созданием и удалением задачи |
+| [`1de2bb0`](https://github.com/Fudfa/lab23/commit/1de2bb06970d7902c073beadbef76f3901971b08) | [D2], [D4] | Загружать скрипт Telegram без задержки отрисовки страниц |
+| [`b5f6b69`](https://github.com/Fudfa/lab23/commit/b5f6b699e6a0e236bc67fa2db8764580a19463c3) | [D2], [D3] | Выровнять кнопки списка и отступы блока картинки |
+| [`ad0886b`](https://github.com/Fudfa/lab23/commit/ad0886b71ad67c1c86258661f3dc12a6ee4d2539) | [A5], [C2] | Обновить состав команды на главной, описать статус и добавить скриншоты |
+| [`d34e085`](https://github.com/Fudfa/lab23/commit/d34e0855d649d3d3af9cf83e7d06eac3fdd8703d) | [A5] | Слить интеграционную ветку проекта (PR #26) |
+| [`85862dd`](https://github.com/Fudfa/lab23/commit/85862ddbc8527ae824e69b8cd53385281b942180) | [A5] | Указать ФИО участников и добавить номера PR в трассировку ТЗ |
+| [`8acd4ea`](https://github.com/Fudfa/lab23/commit/8acd4ea12146ab7fe8569b4f888cff322aa01306) | [A5] | Слить трассировку ТЗ (PR #27). На этот коммит указывает [тег v2] |
+| [`f00ca9c`](https://github.com/Fudfa/lab23/commit/f00ca9c7f14f479de2a21fda5d6e188dc82b4a8e) | [D4] | Описать обновление интерфейса Telegram в спеке [#28] |
+| [`b09860f`](https://github.com/Fudfa/lab23/commit/b09860f416512553a04721a8aa13e7c72a76c9cc) | [D4] | Добавить команды бота и вкладки mini app, покрыть тестами |
+| [`9b0c240`](https://github.com/Fudfa/lab23/commit/9b0c24030e5985a63505f9cdc3e7bdfa4d7acca3) | [D4] | Описать команды бота и вкладки mini app |
+| [`1b6fc45`](https://github.com/Fudfa/lab23/commit/1b6fc45a5580be06b439440c941e908837180c6c) | [D4] | Слить обновление интерфейса Telegram (PR #29) |
+| [`45ba459`](https://github.com/Fudfa/lab23/commit/45ba4598862b6ae49b730217151a08d5201d0b24) | [D4] | Исправить ссылки на статику mini app за ngrok |
+| [`7510138`](https://github.com/Fudfa/lab23/commit/7510138f53badcbe30721d3d195862c5da25d4cd) | [D4] | Слить исправление HTTPS для статики mini app (PR #31) |
+
+[A1]: specs/a1-skeleton.md
+[A2]: specs/a2-auth.md
+[A3]: specs/a3-register.md
+[A4]: specs/a4-generator.md
+[A5]: specs/a5-release.md
+[B1]: specs/b1-tooling.md
+[B2]: specs/b2-excel-export.md
+[B3]: specs/b3-excel-import.md
+[B4]: specs/b4-gitlab-issues.md
+[C1]: specs/c1-todos.md
+[C2]: specs/c2-team.md
+[C3]: specs/c3-list-state.md
+[C4]: specs/c4-filters.md
+[C5]: specs/c5-bulk-delete.md
+[C6]: specs/c6-visualize.md
+[D1]: specs/d1-tests.md
+[D2]: specs/d2-design.md
+[D3]: specs/d3-images.md
+[D4]: specs/d4-telegram.md
+[#28]: specs/028-tg-ui.md
+[тег v2]: https://github.com/Fudfa/lab23/releases/tag/v2
 
 ### ЛР2
 
