@@ -1,4 +1,4 @@
-{# Картинка задачи (D3): включается в todos/edit.html. Данные — глобальные функции из app/images.py. #}
+{# Картинка задачи (D3): включается в todos/edit.html. Список загруженных — переменная uploaded из edit_todo, dup — функция dup_ids из app/images.py. #}
 <section class="card stack" aria-labelledby="image-title">
   <h2 id="image-title">Картинка</h2>
   {% set dups = dup_ids(request) %}
@@ -30,17 +30,16 @@
       </div>
       <button class="btn btn--primary" type="submit">Загрузить</button>
     </form>
-    {% set images = uploaded_images() %}
-    {% if images %}
+    {% if uploaded %}
       <form method="post" action="/todos/{{ todo.id }}/image/select">
         <input type="hidden" name="next" value="{{ next_url }}">
         <fieldset>
           <legend>Или выберите загруженную раньше</legend>
           <div class="thumbs">
-            {% for name in images %}
+            {% for name in uploaded %}
               <label class="thumb">
                 <input class="visually-hidden" type="radio" name="image" value="{{ name }}"{% if name == todo.image %} checked{% endif %} required>
-                <img src="/uploads/{{ name }}" alt="Картинка {{ loop.index }} из {{ images|length }}" width="96" height="96" loading="lazy">
+                <img src="/uploads/{{ name }}" alt="Картинка {{ loop.index }} из {{ uploaded|length }}" width="96" height="96" loading="lazy">
               </label>
             {% endfor %}
           </div>

@@ -8,7 +8,7 @@ from pydantic import BeforeValidator, Field
 from sqlalchemy import Row, delete, false, func, select
 from sqlalchemy.orm import selectinload
 
-from app.auth import CurrentUser
+from app.auth import CurrentUser, cookie_username
 from app.db import SessionDep
 from app.models import DETAILS_MAX, TITLE_MAX, Source, Tag, Todo
 from app.web import safe_next, templates, url_with
@@ -129,6 +129,10 @@ async def edit_todo(
     # refresh грузит связь всегда, а options у get() не срабатывают для объекта из identity map
     await session.refresh(todo, ["author"])
     same_image, same_image_total = await same_image_todos(session, todo)
+    # images импортирует todos, поэтому импорт здесь, а не в начале модуля.
+    from app.images import uploaded_images  # noqa: PLC0415 — круговой импорт images ↔ todos
+
+    uploaded = await uploaded_images() if cookie_username(request) else []
     return templates.TemplateResponse(
         request,
         "todos/edit.html",
@@ -138,6 +142,7 @@ async def edit_todo(
             "next_url": safe_next(next_url),
             "same_image": same_image,
             "same_image_total": same_image_total,
+            "uploaded": uploaded,
         },
     )
 

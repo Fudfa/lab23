@@ -88,3 +88,22 @@ def test_upload_and_duplicate_notice(page, base_url):
     same.get_by_role("link", name=f"#{first_id}").click()
     expect(page).to_have_url(re.compile(rf"/todos/{first_id}$"))
     assert not errors, errors
+
+
+def test_keyboard_focus_on_unselected_thumbnail_is_visible(page, base_url):
+    from playwright.sync_api import expect
+
+    run = uuid4().hex[:8]
+    log_in(page, base_url)
+    open_new_todo(page, base_url, f"E5 фокус с картинкой {run}")
+    upload(page, png_pixel(secrets.token_bytes(3)))
+
+    open_new_todo(page, base_url, f"E5 фокус без картинки {run}")
+    page.get_by_role("button", name="Загрузить", exact=True).focus()
+    page.keyboard.press("Tab")
+
+    focused = page.locator(".thumb input:focus-visible")
+    expect(focused).to_have_count(1)
+    expect(focused).not_to_be_checked()
+    ring = focused.evaluate("input => getComputedStyle(input.nextElementSibling).boxShadow")
+    assert ring != "none", ring
