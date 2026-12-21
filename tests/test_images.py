@@ -327,7 +327,7 @@ async def test_viewing_todo_page_does_not_change_image(client, db_session, todo_
     assert (first.image, second.image) == (name, name)
 
 
-def test_uploaded_images_lists_newest_first_and_skips_foreign_files(data_dir):
+async def test_uploaded_images_lists_newest_first_and_skips_foreign_files(data_dir):
     older = "a" * 64 + ".png"
     newer = "b" * 64 + ".jpg"
     for name, moment in ((older, 1_000_000), (newer, 2_000_000)):
@@ -337,4 +337,37 @@ def test_uploaded_images_lists_newest_first_and_skips_foreign_files(data_dir):
     (data_dir / "uploads" / "notes.txt").write_text("x")
     (data_dir / "uploads" / f".{older}.tmp").write_text("x")
 
-    assert uploaded_images() == [newer, older]
+    assert await uploaded_images() == [newer, older]
+
+
+@pytest.mark.parametrize(
+    "dup",
+    ["²", "١", "-1", "0", "99999999999", "2147483648", "abc", ",,", "1.5", " 3"],
+)
+async def test_bad_dup_parts_are_dropped_without_error(client, todo_factory, data_dir, dup):
+    todo = await todo_factory(title="dup")
+
+    response = await client.get(f"/todos/{todo.id}", params={"dup": dup})
+
+    assert response.status_code == 200
+    assert "Такая картинка уже есть в задачах" not in response.text
+
+
+async def test_good_dup_parts_survive_next_to_bad_ones(client, todo_factory, data_dir):
+    todo = await todo_factory(title="dup")
+
+    html = (
+        await client.get(f"/todos/{todo.id}", params={"dup": "²,99999999999,3,2147483647"})
+    ).text
+
+    assert '<a href="/todos/3">#3</a>' in html
+    assert '<a href="/todos/2147483647">#2147483647</a>' in html
+    assert "/todos/99999999999" not in html
+
+
+async def test_upload_grid_only_for_signed_in_user(client, auth_client, todo_factory, data_dir):
+    todo = await todo_factory(title="Сетка")
+    (data_dir / "uploads" / ("c" * 64 + ".png")).write_bytes(make_png())
+
+    assert "Или выберите загруженную раньше" in (await auth_client.get(f"/todos/{todo.id}")).text
+    assert "Или выберите загруженную раньше" not in (await client.get(f"/todos/{todo.id}")).text

@@ -930,6 +930,14 @@ main > nav > a:hover,
   outline-offset: 2px;
 }
 
+/* Сама radio-кнопка скрыта, поэтому фокус с клавиатуры показывает картинка.
+   Кольцо дальше рамки выбора: видны оба состояния сразу. */
+.thumb input:focus-visible + img {
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 0 0 7px var(--focus);
+}
+
 /* ---------- страница ошибки ---------- */
 .error-page {
   text-align: center;

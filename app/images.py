@@ -28,6 +28,8 @@ MAX_BYTES = 5 * 1024 * 1024
 FORMATS = {"PNG": "png", "JPEG": "jpg", "GIF": "gif", "WEBP": "webp"}
 NAME = re.compile(r"^[0-9a-f]{64}\.(png|jpg|gif|webp)$")
 DUP_LIMIT = 10
+DUP_PART = re.compile(r"[0-9]{1,10}")
+INT32_MAX = 2_147_483_647
 TOO_BIG = "Файл больше 5 МБ — выберите файл меньше."
 NOT_IMAGE = "Нужна картинка PNG, JPEG, GIF или WEBP."
 BAD_NAME = "Неверное имя картинки."
@@ -148,9 +150,7 @@ async def uploaded_file(name: str) -> FileResponse:
     return FileResponse(path)
 
 
-def uploaded_images() -> list[str]:
-    """Имена загруженных картинок, новые сверху; для сетки выбора на странице задачи."""
-    # Шаблон Jinja синхронный, а каталог маленький: один listdir без чтения файлов.
+def _list_uploads() -> list[str]:
     folder = uploads_dir()
     if not folder.is_dir():
         return []
@@ -159,11 +159,18 @@ def uploaded_images() -> list[str]:
     return [path.name for path in files]
 
 
+async def uploaded_images() -> list[str]:
+    """Имена загруженных картинок, новые сверху; для сетки выбора на странице задачи."""
+    # Обход каталога и stat блокируют, поэтому — в пуле потоков, а не в рендере шаблона.
+    return await run_in_threadpool(_list_uploads)
+
+
 def dup_ids(request: Request) -> list[int]:
-    """ID из параметра dup: только числа, не больше DUP_LIMIT."""
+    """ID из параметра dup: только ASCII-цифры в диапазоне int32, не больше DUP_LIMIT."""
+    # str.isdigit() пропускает «²» и «١», на которых int() падает.
     raw = request.query_params.get("dup", "")
-    ids = [int(part) for part in raw.split(",") if part.isdigit()]
-    return ids[:DUP_LIMIT]
+    ids = [int(part) for part in raw.split(",") if DUP_PART.fullmatch(part)]
+    return [id_ for id_ in ids if 1 <= id_ <= INT32_MAX][:DUP_LIMIT]
 
 
-templates.env.globals.update(uploaded_images=uploaded_images, dup_ids=dup_ids)
+templates.env.globals.update(dup_ids=dup_ids)
