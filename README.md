@@ -70,6 +70,8 @@ docker compose run --rm app pytest
 docker compose -p todo-e2e --profile e2e run --rm e2e
 ```
 
+Если в `.env` стоит `COOKIE_SECURE=true` (для ngrok), запускайте e2e с `E2E_COOKIE_SECURE=false` перед командой: стенд работает по http.
+
 Первая команда — все тесты, кроме e2e; тесты идут в отдельной БД `todo_test` (`TEST_DATABASE_URL` из `.env`). Вторая — сценарии Playwright в отдельном compose-проекте `todo-e2e`, рабочие данные не затрагиваются. Скриншоты и трейсы падений лежат в `tests/e2e/artifacts/`.
 
 Остальные команды (миграции, линтеры) — в [AGENTS.md](AGENTS.md), раздел «Команды».

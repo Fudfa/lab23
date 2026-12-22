@@ -18,6 +18,9 @@ services:
       context: .
       target: prod
     env_file: .env
+    environment:
+      # e2e ходит по http: E2E_COOKIE_SECURE=false перекрывает COOKIE_SECURE=true из .env
+      COOKIE_SECURE: ${E2E_COOKIE_SECURE:-${COOKIE_SECURE:-false}}
     depends_on:
       db:
         condition: service_healthy

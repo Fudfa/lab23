@@ -27,3 +27,12 @@ def make_png(size: tuple[int, int] = (8, 8), color: tuple[int, int, int] = (255,
     buffer = io.BytesIO()
     Image.new("RGB", size, color).save(buffer, format="PNG")
     return buffer.getvalue()
+
+
+def ensure_separate_database(test_url: str, working_url: str | None) -> None:
+    """Отклонить рабочую БД как цель тестов: сравниваются только имена баз, без паролей в тексте."""
+    from sqlalchemy import make_url
+
+    if working_url and make_url(test_url).database == make_url(working_url).database:
+        name = make_url(test_url).database
+        raise ValueError(f"TEST_DATABASE_URL указывает на рабочую БД «{name}»: задайте отдельную")

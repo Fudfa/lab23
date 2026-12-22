@@ -7,6 +7,19 @@ import pytest
 pytestmark = pytest.mark.e2e
 
 
+def keep_only(path, title: str) -> None:
+    """Экспорт выгружает всю БД: для импорта оставляем строку сценария, чужие задачи не трогаем."""
+    from openpyxl import load_workbook
+
+    book = load_workbook(path)
+    sheet = book.active
+    for row in range(sheet.max_row, 1, -1):
+        if sheet.cell(row, 2).value != title:
+            sheet.delete_rows(row)
+    assert sheet.max_row == 2, "в выгрузке нет задачи сценария"
+    book.save(path)
+
+
 def test_export_and_import_excel(page, base_url, tmp_path):
     from playwright.sync_api import expect
 
@@ -22,9 +35,6 @@ def test_export_and_import_excel(page, base_url, tmp_path):
     page.get_by_label("Пароль").fill("user")
     page.get_by_role("button", name="Войти").click()
     expect(page).to_have_url(f"{base_url}/excel")
-    # Экспорт выгружает всю БД стенда: чистим её, чтобы в файле была только задача сценария.
-    assert page.request.delete(f"{base_url}/todos?all=true").ok
-
     suffix = uuid4().hex[:10]
     title = f"E4 {suffix}"
     created = page.request.post(
@@ -37,6 +47,7 @@ def test_export_and_import_excel(page, base_url, tmp_path):
         page.get_by_role("link", name="Скачать Excel").click()
     workbook = tmp_path / f"e4-{suffix}.xlsx"
     download_info.value.save_as(workbook)
+    keep_only(workbook, title)
 
     page.get_by_label("Файл Excel").set_input_files(workbook)
     page.get_by_role("button", name="Импортировать").click()

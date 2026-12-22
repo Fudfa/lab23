@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN pip install --no-cache-dir \
     "playwright==1.65.2" \
     "pytest==9.2.0" \
-    "pytest-playwright==0.10.0"
+    "pytest-playwright==0.10.0" \
+    "openpyxl==3.1.5"
 
 WORKDIR /code
 COPY pyproject.toml ./
