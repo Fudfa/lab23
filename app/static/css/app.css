@@ -640,7 +640,7 @@ input[type="file"] {
 }
 
 .todo > s:first-child {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .todo > span:not(:first-child, .badge) {
@@ -665,7 +665,7 @@ input[type="file"] {
 }
 
 .todo--done .todo__title {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   text-decoration: line-through;
 }
 

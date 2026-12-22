@@ -6,7 +6,6 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Request, status
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
@@ -119,7 +118,11 @@ async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
 
 async def validation_error(request: Request, exc: RequestValidationError) -> Response:
     if not wants_html(request):
-        return await request_validation_exception_handler(request, exc)
+        # SPEC §8.3: detail — строка. Только имена полей, присланные значения не повторяются.
+        names = [str(e["loc"][-1]) for e in exc.errors() if len(e["loc"]) > 1]
+        fields = ", ".join(dict.fromkeys(n for n in names if not n.isdigit()))
+        detail = f"Проверьте поля: {fields}." if fields else "Проверьте поля формы."
+        return JSONResponse({"detail": detail}, status.HTTP_422_UNPROCESSABLE_CONTENT)
     return error_page(request, 422, "Проверьте поля формы и отправьте ещё раз.")
 
 
