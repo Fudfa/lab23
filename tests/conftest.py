@@ -43,6 +43,12 @@ def database_url() -> str:
     url = os.environ.get("TEST_DATABASE_URL")
     if not url:
         pytest.fail("TEST_DATABASE_URL не задана: тесты не запускаются на рабочей БД")
+    from tests.helpers import ensure_separate_database
+
+    try:
+        ensure_separate_database(url, os.environ.get("DATABASE_URL"))
+    except ValueError as error:
+        pytest.exit(str(error), returncode=4)
     asyncio.run(_create_database(url))
     subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
@@ -72,10 +78,13 @@ async def db_session(database_url: str) -> AsyncIterator[Any]:
 
 
 @pytest.fixture
-def app(db_session: Any) -> Any:
+def app(db_session: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
+    from app.config import settings
     from app.db import get_session
     from app.main import create_app
 
+    # Тесты ходят по http: COOKIE_SECURE=true из .env (для ngrok) потерял бы cookie входа.
+    monkeypatch.setattr(settings, "cookie_secure", False)
     application = create_app()
 
     async def session_override() -> AsyncIterator[Any]:

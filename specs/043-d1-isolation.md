@@ -13,9 +13,11 @@
 3. E4 не удаляет чужие задачи: из выгруженного файла оставляет только свою строку и импортирует его; свои две задачи в конце удаляет. Для этого в e2e-образ добавляется `openpyxl==3.1.5` — версия из `uv.lock` (уточнение).
 4. Во всех e2e-сценариях запросы к `fonts.googleapis.com`, `fonts.gstatic.com` и `telegram.org/js/telegram-web-app.js` получают пустой ответ. Сценарии Telegram подменяют SDK своим `page.route`, он имеет приоритет.
 
+5. Настройки из `.env` не меняют результат тестов: фикстура `app` выключает `cookie_secure`; для e2e-стенда `COOKIE_SECURE` перекрывается переменной `E2E_COOKIE_SECURE=false` (`compose.yaml`) (уточнение).
+
 ## Интерфейс
 
-- `tests/helpers.py` (проверка), `tests/conftest.py`, `tests/e2e/conftest.py`, `tests/e2e/test_excel.py`, `docker/e2e/Dockerfile`, `tests/test_isolation.py`.
+- `tests/helpers.py` (проверка), `tests/conftest.py`, `tests/e2e/conftest.py`, `tests/e2e/test_excel.py`, `docker/e2e/Dockerfile`, `tests/test_isolation.py`, `compose.yaml`, `README.md`.
 
 ## Ошибки
 
