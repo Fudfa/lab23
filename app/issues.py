@@ -41,7 +41,8 @@ GitLabClient = Annotated[httpx.AsyncClient, Depends(get_gitlab_client)]
 
 
 def parse_project_url(value: str) -> GitLabProject:
-    parsed = urlsplit(value.strip())
+    value = value.strip()
+    parsed = urlsplit(value if "://" in value else f"https://{value}")
     if (
         parsed.scheme not in {"http", "https"}
         or not parsed.hostname
@@ -117,6 +118,8 @@ async def project_is_public(client: httpx.AsyncClient, project: GitLabProject) -
     """Открытый проект виден без токена. Неверный токен сюда не отправляется."""
     try:
         response = await client.get(_project_endpoint(project), timeout=GITLAB_TIMEOUT)
+    except httpx.InvalidURL as error:
+        raise GitLabImportError("Неверный URL проекта") from error
     except (httpx.TimeoutException, httpx.NetworkError) as error:
         raise GitLabImportError("GitLab недоступен") from error
     if response.status_code != status.HTTP_200_OK:
