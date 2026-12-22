@@ -46,6 +46,8 @@ def test_url_with_list_replaces_repeated_tag():
 
 def test_safe_next_keeps_relative_path():
     assert safe_next("/list?page=2") == "/list?page=2"
+    # Кнопка бота «Новая задача» (спека 039): якорь переживает вход.
+    assert safe_next("/list#title") == "/list#title"
 
 
 @pytest.mark.parametrize(
