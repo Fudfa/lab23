@@ -93,7 +93,6 @@ document.addEventListener("submit", async (event) => {
     try {
       const body = await response.json();
       if (typeof body.detail === "string") detail = body.detail;
-      else if (Array.isArray(body.detail)) detail = "Проверьте поля формы.";
     } catch {
       // ответ не JSON — остаётся общий текст
     }

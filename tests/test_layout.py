@@ -109,7 +109,7 @@ async def test_validation_error_html_page_and_json(client):
     assert page.status_code == 422
     assert "Проверьте поля формы" in page.text
     assert api.status_code == 422
-    assert isinstance(api.json()["detail"], list)
+    assert api.json() == {"detail": "Проверьте поля: limit."}
 
 
 async def test_server_error_html_and_json(app):
