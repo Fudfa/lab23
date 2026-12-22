@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Java-приложение — ToDo{% endblock %}
+{% block content %}
+  <h1>Java-приложение</h1>
+  <p>Каталог товаров автозаправки из практических по Java: отдельный сервис на Java и SQLite, страница получает товары через его HTTP API.</p>
+  {% if error %}
+    <p class="notice notice--error" role="alert">{{ error }}</p>
+  {% else %}
+    {% if user %}
+      <form class="card" action="/java" method="post" data-method="POST" data-next="/java?limit={{ limit }}">
+        <div class="field"><label for="product-name">Название</label>
+          <input class="input" id="product-name" name="name" required maxlength="{{ name_max }}">
+        </div>
+        <div class="field"><label for="product-price">Цена, ₽</label>
+          <input class="input" id="product-price" name="price" type="number" min="0" max="{{ price_max }}" step="0.01" required>
+        </div>
+        <div class="field"><label for="product-shelf-life">Срок годности, секунд</label>
+          <input class="input" id="product-shelf-life" name="shelf_life_seconds" type="number" min="0" max="{{ shelf_life_max }}" step="1" value="0" required aria-describedby="shelf-life-hint">
+          <p class="field__hint" id="shelf-life-hint">0 — без срока годности</p>
+        </div>
+        <button class="btn btn--primary" type="submit">Добавить товар</button>
+      </form>
+    {% else %}
+      <p><a href="/login?next={{ url_with(request) | urlencode }}">Войдите</a>, чтобы добавить товар.</p>
+    {% endif %}
+    <form action="/java" method="get">
+      <input type="hidden" name="page" value="1">
+      <label for="java-limit">Показывать по</label>
+      <select id="java-limit" name="limit" data-submit-on-change>
+        {% if limit not in limits %}<option selected>{{ limit }}</option>{% endif %}
+        {% for choice in limits %}<option{% if choice == limit %} selected{% endif %}>{{ choice }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn--secondary">Применить размер страницы</button>
+    </form>
+    <p>Товаров: {{ total }}</p>
+    {% if products %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Название</th><th class="num">Цена, ₽</th><th>Срок годности</th><th>Добавлен</th></tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td>{{ product.name }}</td>
+                <td class="num">{{ "%.2f" | format(product.price) }}</td>
+                <td>{{ product.shelf_life_text }}</td>
+                <td><time datetime="{{ product.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ product.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</time></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination.html" %}
+    {% else %}
+      <div class="empty"><p>В каталоге пока нет товаров.</p></div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -8,3 +8,4 @@ data/
 .coverage
 htmlcov/
 tests/e2e/artifacts/
+java-app/

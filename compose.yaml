@@ -45,8 +45,23 @@ services:
     depends_on:
       app:
         condition: service_healthy
+      java-app:
+        condition: service_healthy
     volumes:
       - ./tests:/code/tests
+
+  # Java-приложение (ЛР3, спека 045): каталог товаров. Порт не публикуется, к нему ходит app по JAVA_APP_URL.
+  java-app:
+    build:
+      context: ./java-app
+    volumes:
+      - javadata:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   # Telegram (D4): docker compose --profile tg up --build. Токены и домен — в .env.
   bot:
@@ -73,3 +88,4 @@ services:
 volumes:
   pgdata:
   appdata:
+  javadata:

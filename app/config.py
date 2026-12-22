@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     # Telegram (D4): пустые значения допустимы, без профиля tg бот не запускается.
     bot_token: str = ""
     webapp_url: str = ""
+    # Java-приложение (ЛР3, спека 045)
+    java_app_url: str = "http://java-app:8080"
 
 
 settings = Settings()
