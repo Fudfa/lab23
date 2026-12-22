@@ -82,9 +82,21 @@ def render_chart(counts: dict[Tag, int]) -> bytes:
 @router.get("/visualize")
 async def visualize(request: Request, session: SessionDep) -> Response:
     counts = await counts_by_tag(session)
+    task_count = func.count().label("task_count")
+    duplicate_images = (
+        await session.execute(
+            select(Todo.image, task_count)
+            .where(Todo.image.is_not(None))
+            .group_by(Todo.image)
+            .having(task_count > 1)
+            .order_by(task_count.desc(), Todo.image)
+        )
+    ).all()
     alt = "Задачи по тегам: " + ", ".join(f"{tag.value} — {count}" for tag, count in counts.items())
     return templates.TemplateResponse(
-        request, "visualize/index.html", {"counts": counts, "alt": alt}
+        request,
+        "visualize/index.html",
+        {"counts": counts, "alt": alt, "duplicate_images": duplicate_images},
     )
 
 

@@ -9,4 +9,29 @@
       {% for tag, count in counts.items() %}<tr><th scope="row">{{ tag.value }}</th><td>{{ count }}</td></tr>{% endfor %}
     </tbody>
   </table>
+  <section class="card stack" aria-labelledby="duplicate-images-title">
+    <h2 id="duplicate-images-title">Повторяющиеся картинки</h2>
+    {% if duplicate_images %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th scope="col">Картинка</th><th scope="col">Задач с этой картинкой</th></tr>
+          </thead>
+          <tbody>
+            {% for duplicate in duplicate_images %}
+              <tr>
+                <td class="thumb">
+                  <img src="{{ url_for('uploaded_file', name=duplicate.image).path }}"
+                       alt="Повторяющаяся картинка" width="96" height="96" loading="lazy">
+                </td>
+                <td data-num>{{ duplicate.task_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>Повторяющихся картинок пока нет.</p>
+    {% endif %}
+  </section>
 {% endblock %}
