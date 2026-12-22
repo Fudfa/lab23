@@ -1,12 +1,15 @@
 """Сценарии E2 и E3 на общем стенде Playwright."""
 
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
 
 
-def check_list_flow(page, base_url: str, username: str, artifacts: Path, width: int) -> None:
+def check_list_flow(
+    page, base_url: str, username: str, artifacts: Path, width: int, image_url: str
+) -> None:
     from playwright.sync_api import expect
 
     page.goto(f"{base_url}/list?page=3&limit=5")
@@ -35,6 +38,14 @@ def check_list_flow(page, base_url: str, username: str, artifacts: Path, width: 
     page.goto(f"{base_url}/visualize")
     expect(page.locator('img[src="/visualize.png"]')).to_be_visible()
     page.wait_for_function("document.querySelector('img').naturalWidth === 1200")
+    duplicates = page.get_by_role("region", name="Повторяющиеся картинки")
+    group = duplicates.get_by_role("row").filter(has=page.locator(f'img[src="{image_url}"]'))
+    thumbnail = group.get_by_role("img", name="Повторяющаяся картинка")
+    expect(thumbnail).to_have_count(1)
+    thumbnail.scroll_into_view_if_needed()
+    expect(thumbnail).not_to_have_js_property("naturalWidth", 0)
+    expect(group.get_by_role("cell", name="2", exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     page.screenshot(path=artifacts / f"visualize-{width}.png", full_page=True)
     page.goto(base_url)
     expect(page.get_by_role("article")).to_have_count(4)
@@ -82,7 +93,19 @@ def verify_list(page, base_url: str, artifacts: Path, width: int) -> None:
             assert response.status == 201
             created.append(response.headers["location"])
 
-        check_list_flow(page, base_url, username, artifacts, width)
+        picture = page.screenshot()
+        for path in created[-2:]:
+            response = page.request.post(
+                f"{base_url}{path}/image",
+                multipart={
+                    "file": {"name": "list.png", "mimeType": "image/png", "buffer": picture}
+                },
+                max_redirects=0,
+            )
+            assert response.status == 303
+
+        image_url = f"/uploads/{sha256(picture).hexdigest()}.png"
+        check_list_flow(page, base_url, username, artifacts, width, image_url)
         assert not errors, errors
     finally:
         for path in created:
