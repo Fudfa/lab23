@@ -131,6 +131,8 @@ async def test_gitlab_http_errors_are_atomic(app, auth_client, db_session, code,
         ("https://gitlab.com", "нет пути проекта"),
         ("https:///group/project", "http:// или https://"),
         ("https://user:pass@gitlab.com/group/project", "http:// или https://"),
+        ("мой проект/vm", "Неверный URL проекта"),
+        ("gitlab.com:abc/group/project", "Неверный URL проекта"),
     ],
 )
 async def test_rejects_invalid_project_url(auth_client, url, message):
@@ -237,6 +239,26 @@ async def test_public_project_imports_with_any_token(app, auth_client, db_sessio
     assert "PRIVATE-TOKEN" not in requests[1].headers
 
 
+async def test_url_without_scheme_is_read_as_https(app, auth_client, db_session):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        if request.url.path.endswith("/issues"):
+            return httpx.Response(200, json=[gitlab_issue()])
+        return httpx.Response(200, json={"visibility": "public"})
+
+    client = mock_client(app, handler)
+    try:
+        response = await post_import(auth_client, url=" gitlab.com/anetto-/vm ", token="")
+    finally:
+        await client.aclose()
+
+    assert response.status_code == 200
+    assert await count_todos(db_session) == 1
+    assert str(requests[0].url) == "https://gitlab.com/api/v4/projects/anetto-%2Fvm"
+
+
 @pytest.mark.parametrize(
     ("code", "message"),
     [(401, "Проект закрыт: укажите токен"), (403, "Проект закрыт: укажите токен")],
@@ -263,6 +285,8 @@ async def test_import_issues_page_and_auth(client):
     )
 
     assert page.status_code == 200
+    # type="url" не даёт браузеру отправить адрес без https://
+    assert 'type="url"' not in page.text
     assert 'type="password"' in page.text
     assert 'autocomplete="off"' in page.text
     assert "Открытый проект импортируется без токена" in page.text

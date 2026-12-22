@@ -11,7 +11,7 @@
           data-confirm="Импортировать issues проекта как задачи?">
       <div class="field">
         <label for="project-url">URL проекта</label>
-        <input id="project-url" class="input" type="url" name="url"
+        <input id="project-url" class="input" type="text" inputmode="url" name="url"
                placeholder="https://gitlab.com/group/project" value="{{ url or '' }}" required>
       </div>
       <div class="field">
