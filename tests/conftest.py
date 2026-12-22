@@ -81,6 +81,7 @@ async def db_session(database_url: str) -> AsyncIterator[Any]:
 def app(db_session: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     from app.config import settings
     from app.db import get_session
+    from app.javaapp import get_java_client
     from app.main import create_app
 
     # Тесты ходят по http: COOKIE_SECURE=true из .env (для ngrok) потерял бы cookie входа.
@@ -91,7 +92,21 @@ def app(db_session: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
         yield db_session
 
     application.dependency_overrides[get_session] = session_override
+    application.dependency_overrides[get_java_client] = empty_java_catalog
     return application
+
+
+async def empty_java_catalog() -> AsyncIterator[Any]:
+    """Java-приложение без сети: пустой каталог. Тесты страницы /java ставят свой MockTransport."""
+    import httpx
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"total": 0, "page": 1, "limit": 10, "items": []})
+
+    async with httpx.AsyncClient(
+        base_url="http://java-app", transport=httpx.MockTransport(handler)
+    ) as http:
+        yield http
 
 
 @pytest.fixture
